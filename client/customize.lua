@@ -25,6 +25,21 @@ local function markColor(on) return on and '#3DDC84' or '#8F99A5' end
 --- Register (and show) a menu. Closing it with ESC ends the session; the back arrow rebuilds the parent first.
 local function open(id, title, parent, options, registerOnly)
     if not S then return end
+    if Camera.active() then
+        -- every customize menu starts with the camera: hide the menu and look around, then come back to it
+        table.insert(options, 1, { title = 'Move camera', icon = 'video', iconColor = '#8F99A5',
+            description = 'Drag to turn, scroll to zoom, Space for doors, V for inside view',
+            onSelect = function()
+                S.busy = true
+                CreateThread(function()
+                    Camera.free(function()
+                        if not S then return end
+                        S.busy = false
+                        if B[id] then B[id](false) end
+                    end)
+                end)
+            end })
+    end
     local menu = {
         id = id, title = title, menu = parent, options = options,
         onExit = function()
@@ -556,6 +571,7 @@ local function close()
         SetVehicleDoorsShut(v, false)
         FreezeEntityPosition(v, false)
     end
+    Camera.stop()
     S = nil
 end
 
@@ -610,6 +626,7 @@ function Customize.start(where, ctx, vehicle)
     S = { where = where, ctx = ctx, vehicle = vehicle, before = lib.getVehicleProperties(vehicle), lastShow = 0 }
     SetVehicleModKit(vehicle, 0)
     FreezeEntityPosition(vehicle, true)
+    Camera.start(vehicle)
     B['bm:root'](false)
 
     CreateThread(function()

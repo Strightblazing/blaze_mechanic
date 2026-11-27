@@ -24,6 +24,7 @@ shared_scripts {
 
 client_scripts {
     'client/data.lua',
+    'client/camera.lua',
     'client/customize.lua',
     'client/main.lua',
 }

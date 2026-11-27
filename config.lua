@@ -52,6 +52,15 @@ Config.Prices = {
     },
 }
 
+-- Customize camera: shows the car while the mod menu is open. 'Move camera' in each menu lets you look around
+-- (drag to turn, scroll to zoom, Space doors, V inside view, Enter back). enabled = false keeps the normal game camera.
+Config.Camera = {
+    enabled = true,
+    fov = 50.0,
+    sensitivity = 8.0, -- how fast dragging turns the camera
+    zoomStep = 0.5,    -- metres per scroll click
+}
+
 Config.Durations = { repair = 8000, clean = 5000 } -- ms
 
 -- Repair also fixes deformation from the VehicleDeformation resource when it's running

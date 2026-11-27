@@ -5,6 +5,7 @@ A simple mechanic menu for Qbox by Blaze Scriptworks. Free and open source (GPL-
 Open it at a mechanic spot (drive in, press **E**) or with **/mechanic** (admins: **/mechanicadmin**, anywhere, free):
 
 - **Customize**: modify any vehicle. Every change shows on the car right away, and you keep it (and pay) or discard it when you're done.
+  - **Camera**: the camera shows the car while you customize. Pick **Move camera** at the top of any menu to look around: drag to turn, scroll to zoom, Space opens the doors, V for the inside view, Enter (or Backspace/ESC) goes back to the menu. The camera stays where you left it.
   - **Performance**: engine, brakes, transmission, suspension, armor, turbo
   - **Body Parts**: every body and interior slot the vehicle has (spoilers, bumpers, hood, roof, seats, steering wheel, horn and more)
   - **Paint**: primary, secondary, pearlescent, wheel, interior and dashboard colour. Classic, matte, metal and chrome colours, plus any custom hex colour
@@ -42,6 +43,7 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 | `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
 | `Config.SaveToGarage` | Save changes to owned vehicles |
+| `Config.Camera` | Customize camera on or off, field of view, drag speed, zoom step |
 | `Config.Logs` | Logs to ox_lib's logger, Discord and/or the console; turn each event (repair, clean, customize, denied) on or off |
 
 Every check (jobs, distance, price) happens again on the server, so the client can't skip paying.
