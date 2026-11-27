@@ -2,7 +2,7 @@
 
 A simple mechanic menu for Qbox by Blaze Scriptworks. Free and open source (GPL-3.0).
 
-Open it at a mechanic spot (drive in, press **E**) or with **/mechanic**:
+Open it at a mechanic spot (drive in, press **E**) or with **/mechanic** (admins: **/mechanicadmin**, anywhere, free):
 
 - **Customize**: modify any vehicle. Every change shows on the car right away, and you keep it (and pay) or discard it when you're done.
   - **Performance**: engine, brakes, transmission, suspension, armor, turbo
@@ -29,7 +29,7 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 
 1. Put `blaze_mechanic` in your resources and add `ensure blaze_mechanic` after ox_lib and qbx_core.
 2. Edit `config.lua`: locations, who may use each one, prices and the command.
-3. Admins can always use it: `add_ace group.admin blaze_mechanic.admin allow`
+3. Give admins access: `add_ace group.admin blaze_mechanic.admin allow`. They can use /mechanic and every location, and `/mechanicadmin` opens everything anywhere for free.
 
 ## Config
 
@@ -37,6 +37,7 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 | --- | --- |
 | `Config.Lation` | `'auto'` (Lation when it runs), `true`, or `false` (always ox_lib) |
 | `Config.Command` | `/mechanic` on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
+| `Config.AdminCommand` | `/mechanicadmin`: admins open every option anywhere, free (even when /mechanic is off) |
 | `Config.Locations` | Each spot: label, coords, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |

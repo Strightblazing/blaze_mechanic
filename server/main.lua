@@ -23,6 +23,13 @@ end
 ---@return table|nil ctx { label, free, multiplier, options }, string? reason
 local function context(src, where)
     local admin = isAdmin(src)
+    if where == 'admin' then
+        local a = Config.AdminCommand
+        if not a or not a.enabled then return nil, 'The admin mechanic command is turned off.' end
+        if not admin then return nil, 'Only admins can use that.' end
+        return { label = 'Mechanic (Admin)', free = a.free ~= false, multiplier = 1.0,
+            options = { customize = true, repair = true, clean = true } }
+    end
     if where == 'command' then
         local c = Config.Command
         if not c or not c.enabled then return nil, 'The mechanic command is turned off.' end
@@ -60,6 +67,7 @@ end
 
 local function placeName(where)
     if where == 'command' then return '/' .. ((Config.Command and Config.Command.name) or 'mechanic') end
+    if where == 'admin' then return '/' .. ((Config.AdminCommand and Config.AdminCommand.name) or 'mechanicadmin') end
     local loc = type(where) == 'number' and Config.Locations[where]
     return loc and loc.label or tostring(where)
 end

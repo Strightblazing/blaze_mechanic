@@ -109,6 +109,11 @@ if Config.Command and Config.Command.enabled then
     TriggerEvent('chat:addSuggestion', '/' .. Config.Command.name, 'Open the mechanic menu (customize, repair, clean)')
 end
 
+if Config.AdminCommand and Config.AdminCommand.enabled then
+    RegisterCommand(Config.AdminCommand.name, function() Mechanic.open('admin') end, false)
+    TriggerEvent('chat:addSuggestion', '/' .. Config.AdminCommand.name, 'Admin: open the full mechanic menu anywhere, free')
+end
+
 ---------------------------------------------------------------------------------------------------
 -- Locations: blip + drive in and press E
 ---------------------------------------------------------------------------------------------------

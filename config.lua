@@ -30,6 +30,13 @@ Config.Command = {
     options = { customize = true, repair = true, clean = true },
 }
 
+-- /mechanicadmin: admins (the ACE above) open everything anywhere, free. Works even when /mechanic is off.
+Config.AdminCommand = {
+    enabled = true,
+    name = 'mechanicadmin',
+    free = true,
+}
+
 -- What things cost. 0 = free. Paid from the account below ('bank' or 'cash'); if bank is short, cash is tried.
 Config.Payment = 'bank'
 Config.Prices = {
