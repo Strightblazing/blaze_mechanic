@@ -1,0 +1,101 @@
+Config = {}
+
+-- UI library: 'auto' (Lation UI when lation_ui is running), true (always Lation), false (always ox_lib)
+Config.Lation = 'auto'
+Config.NotifyPosition = 'top'
+Config.ProgressStyle = 'circle' -- ox_lib only: 'circle' or 'bar'
+Config.VersionCheck = true
+
+-- Who may use the menu. jobs = { jobName = minGrade } (false = anyone). Players with the ACE below always can.
+--   add_ace group.admin blaze_mechanic.admin allow
+Config.AdminAce = 'blaze_mechanic.admin'
+
+-- /mechanic opens the menu anywhere (for the jobs listed, or anyone when jobs = false)
+Config.Command = {
+    enabled = true,
+    name = 'mechanic',
+    jobs = { mechanic = 0 },
+    onDuty = true,        -- the job must be on duty
+    free = false,         -- true: nothing costs money from the command
+    options = { customize = true, repair = true, clean = true },
+}
+
+-- What things cost. 0 = free. Paid from the account below ('bank' or 'cash'); if bank is short, cash is tried.
+Config.Payment = 'bank'
+Config.Prices = {
+    repair = 250,
+    clean = 50,
+    -- customizing: charged once per changed item when you save, by category
+    mods = {
+        performance = 500,  -- engine, brakes, transmission, suspension, armor, turbo
+        cosmetic = 150,     -- body parts, interior, plate, tint, liveries, extras
+        paint = 200,        -- colours and pearlescent
+        wheels = 200,       -- rims, wheel type, custom tyres, wheel colour, tyre smoke
+        lights = 150,       -- xenon, neon
+    },
+}
+
+Config.Durations = { repair = 8000, clean = 5000 } -- ms
+
+-- Repair also fixes deformation from the VehicleDeformation resource when it's running
+Config.UseVehicleDeformation = true
+
+-- Save changes to owned vehicles (player_vehicles.mods through qbx_vehicles) so they stay after the garage
+Config.SaveToGarage = true
+
+-- Mechanic spots. Drive in, press E. Each one can set:
+--   jobs (false = anyone, or { mechanic = 0 }), onDuty, free, priceMultiplier, options, blip (false = none)
+Config.InteractKey = 38 -- E
+Config.Locations = {
+    {
+        label = 'Los Santos Customs',
+        coords = vec3(-337.39, -136.92, 39.01),
+        radius = 6.0,
+        jobs = false,
+        priceMultiplier = 1.0,
+        options = { customize = true, repair = true, clean = true },
+        blip = { sprite = 72, color = 47, scale = 0.7 },
+    },
+    {
+        label = 'Los Santos Customs Airport',
+        coords = vec3(-1155.04, -2007.18, 13.18),
+        radius = 6.0,
+        jobs = false,
+        options = { customize = true, repair = true, clean = true },
+        blip = { sprite = 72, color = 47, scale = 0.7 },
+    },
+    {
+        label = 'Los Santos Customs La Mesa',
+        coords = vec3(731.81, -1088.82, 22.17),
+        radius = 6.0,
+        jobs = false,
+        options = { customize = true, repair = true, clean = true },
+        blip = { sprite = 72, color = 47, scale = 0.7 },
+    },
+    {
+        label = "Benny's Original Motorworks",
+        coords = vec3(-211.55, -1324.55, 30.89),
+        radius = 6.0,
+        jobs = { mechanic = 0 }, -- mechanics only, no charge
+        onDuty = true,
+        free = true,
+        options = { customize = true, repair = true, clean = true },
+        blip = { sprite = 446, color = 5, scale = 0.7 },
+    },
+    {
+        label = 'Sandy Shores Repair',
+        coords = vec3(1175.0, 2640.0, 37.75),
+        radius = 6.0,
+        jobs = false,
+        options = { customize = false, repair = true, clean = true },
+        blip = { sprite = 402, color = 47, scale = 0.6 },
+    },
+    {
+        label = 'Paleto Bay Repair',
+        coords = vec3(110.8, 6626.46, 31.79),
+        radius = 6.0,
+        jobs = false,
+        options = { customize = false, repair = true, clean = true },
+        blip = { sprite = 402, color = 47, scale = 0.6 },
+    },
+}

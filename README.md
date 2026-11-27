@@ -1,0 +1,55 @@
+# Blaze Mechanic
+
+A simple mechanic menu for Qbox by Blaze Scriptworks. Free and open source (GPL-3.0).
+
+Open it at a mechanic spot (drive in, press **E**) or with **/mechanic**:
+
+- **Customize**: modify any vehicle. Every change shows on the car right away, and you keep it (and pay) or discard it when you're done.
+  - **Performance**: engine, brakes, transmission, suspension, armor, turbo
+  - **Body Parts**: every body and interior slot the vehicle has (spoilers, bumpers, hood, roof, seats, steering wheel, horn and more)
+  - **Paint**: primary, secondary, pearlescent, wheel, interior and dashboard colour. Classic, matte, metal and chrome colours, plus any custom hex colour
+  - **Wheels**: wheel type, rims (front and rear on bikes), custom tyres, wheel colour, tyre smoke
+  - **Lights**: xenon headlights and colour, neon per side and colour
+  - **Liveries**: mod liveries, base liveries and roof liveries
+  - **Extras**: turn each vehicle extra on or off
+  - **Windows & Plate**: window tint, plate style
+  - **Doors**: open the doors, hood and trunk to have a look
+- **Repair Vehicle**: engine, body, tank, tyres and dents (also clears VehicleDeformation's saved dents)
+- **Clean Vehicle**: removes dirt and decals
+
+Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, through qbx_vehicles).
+
+## Requirements
+
+- [ox_lib](https://github.com/communityox/ox_lib)
+- [qbx_core](https://github.com/Qbox-project/qbx_core) (qbx_vehicles to save mods to owned vehicles)
+- Optional: [Lation UI](https://lationscripts.com) (`lation_ui`). While it runs, every menu, dialog, notification and progress bar uses it. Otherwise ox_lib.
+
+## Install
+
+1. Put `blaze_mechanic` in your resources and add `ensure blaze_mechanic` after ox_lib and qbx_core.
+2. Edit `config.lua`: locations, who may use each one, prices and the command.
+3. Admins can always use it: `add_ace group.admin blaze_mechanic.admin allow`
+
+## Config
+
+| Setting | What it does |
+| --- | --- |
+| `Config.Lation` | `'auto'` (Lation when it runs), `true`, or `false` (always ox_lib) |
+| `Config.Command` | `/mechanic` on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
+| `Config.Locations` | Each spot: label, coords, radius, jobs, onDuty, free, priceMultiplier, options, blip |
+| `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
+| `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
+| `Config.SaveToGarage` | Save changes to owned vehicles |
+
+Every check (jobs, distance, price) happens again on the server, so the client can't skip paying.
+
+## Export
+
+```lua
+exports.blaze_mechanic:Open('command') -- or a location index from Config.Locations
+```
+
+## Support
+
+Blaze Scriptworks Discord: https://discord.gg/u6b6nCDJMa
