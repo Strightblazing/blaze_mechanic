@@ -41,8 +41,19 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 | `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
 | `Config.SaveToGarage` | Save changes to owned vehicles |
+| `Config.Logs` | Logs to ox_lib's logger, Discord and/or the console; turn each event (repair, clean, customize, denied) on or off |
 
 Every check (jobs, distance, price) happens again on the server, so the client can't skip paying.
+
+## Logs
+
+Every repair, clean, saved customization (plate, price, what changed, saved to garage or not) and every player turned away is logged. Discord logs are off by default. To turn them on, set `Config.Logs.discord.enabled = true` and put the webhook in `server.cfg` (never in the config, so it stays out of the repo):
+
+```
+set blaze_mechanic_webhook "https://discord.com/api/webhooks/..."
+```
+
+Each Discord post is titled `Blaze Mechanic · <Event>`.
 
 ## Export
 

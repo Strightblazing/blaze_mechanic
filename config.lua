@@ -6,6 +6,16 @@ Config.NotifyPosition = 'top'
 Config.ProgressStyle = 'circle' -- ox_lib only: 'circle' or 'bar'
 Config.VersionCheck = true
 
+-- Logs: ox_lib logger, Discord and/or console. Discord needs the webhook in server.cfg (never in this file):
+--   set blaze_mechanic_webhook "https://discord.com/api/webhooks/..."
+Config.Logs = {
+    enabled = true,
+    oxLogger = true,
+    discord = { enabled = false, convar = 'blaze_mechanic_webhook', name = 'Blaze Mechanic', intervalSeconds = 3 },
+    console = false,
+    events = { repair = true, clean = true, customize = true, denied = true },
+}
+
 -- Who may use the menu. jobs = { jobName = minGrade } (false = anyone). Players with the ACE below always can.
 --   add_ace group.admin blaze_mechanic.admin allow
 Config.AdminAce = 'blaze_mechanic.admin'

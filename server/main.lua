@@ -58,9 +58,26 @@ local function pay(src, amount, reason)
     return false
 end
 
+local function placeName(where)
+    if where == 'command' then return '/' .. ((Config.Command and Config.Command.name) or 'mechanic') end
+    local loc = type(where) == 'number' and Config.Locations[where]
+    return loc and loc.label or tostring(where)
+end
+
+local function plateOf(src)
+    local v = GetVehiclePedIsIn(GetPlayerPed(src), false)
+    return v ~= 0 and (GetVehicleNumberPlateText(v):gsub('^%s+', ''):gsub('%s+$', '')) or 'none'
+end
+
+local function money(n) return ('$%d'):format(n or 0) end
+
 lib.callback.register(RES .. ':access', function(src, where)
     local ctx, reason = context(src, where)
-    if not ctx then return false, reason end
+    if not ctx then
+        Logs.log('denied', src, ('%s was turned away at %s.'):format(Logs.who(src), placeName(where)),
+            { Place = placeName(where), Reason = reason or '?', Plate = plateOf(src) })
+        return false, reason
+    end
     return ctx
 end)
 
@@ -74,6 +91,8 @@ lib.callback.register(RES .. ':service', function(src, where, kind)
     if not pay(src, price, 'blaze-mechanic-' .. kind) then
         return false, ('You need $%d for that.'):format(price)
     end
+    Logs.log(kind, src, ('%s %s a vehicle at %s.'):format(Logs.who(src), kind == 'repair' and 'repaired' or 'cleaned', placeName(where)),
+        { Place = placeName(where), Plate = plateOf(src), Price = price > 0 and money(price) or 'free' })
     return true, price
 end)
 
@@ -101,6 +120,11 @@ lib.callback.register(RES .. ':save', function(src, where, netId, before, after)
         local ok = pcall(function() saved = exports.qbx_vehicles:SaveVehicle(vehicle, { props = after }) end)
         saved = ok and saved == true
     end
+    Logs.log('customize', src, ('%s customized a vehicle at %s (%d change%s).'):format(Logs.who(src), placeName(where),
+        #changed, #changed == 1 and '' or 's'), {
+        Place = placeName(where), Plate = plateOf(src), Price = price > 0 and money(price) or 'free',
+        ['Saved to garage'] = saved and 'yes' or 'no (not owned)', Changes = table.concat(changed, ', '),
+    })
     return true, price, saved
 end)
 
