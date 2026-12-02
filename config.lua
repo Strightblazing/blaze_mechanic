@@ -13,7 +13,7 @@ Config.Logs = {
     oxLogger = true,
     discord = { enabled = false, convar = 'blaze_mechanic_webhook', name = 'Blaze Mechanic', intervalSeconds = 3 },
     console = false,
-    events = { repair = true, clean = true, customize = true, denied = true },
+    events = { repair = true, clean = true, customize = true, denied = true, builder = true },
 }
 
 -- Who may use the menu. jobs = { jobName = minGrade } (false = anyone). Players with the ACE below always can.
@@ -28,6 +28,14 @@ Config.Command = {
     onDuty = true,        -- the job must be on duty
     free = false,         -- true: nothing costs money from the command
     options = { customize = true, repair = true, clean = true },
+}
+
+-- /mechanicbuilder: the in-game shop creator (admins, the ACE above). Make mechanic shops and car washes where
+-- you stand, choose what each offers, who can use it and its price, move or delete them. Saved in the database
+-- (table blaze_mechanic_shops, made automatically) and live for everyone, no restart.
+Config.Builder = {
+    enabled = true,
+    command = 'mechanicbuilder',
 }
 
 -- /mechanicadmin: admins (the ACE above) open everything anywhere, free. Works even when /mechanic is off.
@@ -62,6 +70,7 @@ Config.Camera = {
 }
 
 Config.Durations = { repair = 8000, clean = 5000 } -- ms
+Config.CarWashSpray = true -- water spray on the car while it's washed
 
 -- Repair also fixes deformation from the VehicleDeformation resource when it's running
 Config.UseVehicleDeformation = true
@@ -69,8 +78,8 @@ Config.UseVehicleDeformation = true
 -- Save changes to owned vehicles (player_vehicles.mods through qbx_vehicles) so they stay after the garage
 Config.SaveToGarage = true
 
--- Mechanic spots. Drive in, press E. Each one can set:
---   jobs (false = anyone, or { mechanic = 0 }), onDuty, free, priceMultiplier, options, blip (false = none)
+-- Default shops (the creator, /mechanicbuilder, can edit or delete these and add more). Drive in, press E.
+-- Each one can set: mode ('menu' = mechanic shop, 'carwash' = washes right away), jobs (false = anyone, or { mechanic = 0 }), onDuty, free, priceMultiplier, options, blip (false = none)
 Config.InteractKey = 38 -- E
 Config.Locations = {
     {

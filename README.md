@@ -2,7 +2,7 @@
 
 A simple mechanic menu for Qbox by Blaze Scriptworks. Free and open source (GPL-3.0).
 
-Open it at a mechanic spot (drive in, press **E**) or with **/mechanic** (admins: **/mechanicadmin**, anywhere, free):
+Open it at a mechanic shop (drive in, press **E**) or with **/mechanic** (admins: **/mechanicadmin**, anywhere, free):
 
 - **Customize**: modify any vehicle. Every change shows on the car right away, and you keep it (and pay) or discard it when you're done.
   - **Camera**: the camera shows the car while you customize. Pick **Move camera** at the top of any menu to look around: drag to turn, scroll to zoom, Space opens the doors, V for the inside view, Enter (or Backspace/ESC) goes back to the menu. The camera stays where you left it.
@@ -16,21 +16,36 @@ Open it at a mechanic spot (drive in, press **E**) or with **/mechanic** (admins
   - **Windows & Plate**: window tint, plate style
   - **Doors**: open the doors, hood and trunk to have a look
 - **Repair Vehicle**: engine, body, tank, tyres and dents (also clears VehicleDeformation's saved dents)
-- **Clean Vehicle**: removes dirt and decals
+- **Car Wash**: removes dirt and decals, with a water spray on the car
+
+**Car washes** are their own kind of shop: drive in, press **E** and it washes right away, no menu.
 
 Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, through qbx_vehicles).
+
+## Shop creator
+
+**/mechanicbuilder** (admins) makes and edits shops in game. Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
+
+- **New mechanic shop here** / **New car wash here**: made where you stand
+- **Edit details**: name, type (mechanic shop or car wash), what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, free or a price multiplier, map icon and colour
+- **Move here**, **Teleport there**, **Delete**
+- **Show areas**: draws each shop's area on the ground so you can see where E works
+- **Restore default shops**: puts the shops from `config.lua` back the way the config has them
+
+The shops in `config.lua` (`Config.Locations`) are the defaults; the creator can edit or delete them too.
 
 ## Requirements
 
 - [ox_lib](https://github.com/communityox/ox_lib)
+- [oxmysql](https://github.com/communityox/oxmysql) (saves the shops from the creator)
 - [qbx_core](https://github.com/Qbox-project/qbx_core) (qbx_vehicles to save mods to owned vehicles)
 - Optional: [Lation UI](https://lationscripts.com) (`lation_ui`). While it runs, every menu, dialog, notification and progress bar uses it. Otherwise ox_lib.
 
 ## Install
 
-1. Put `blaze_mechanic` in your resources and add `ensure blaze_mechanic` after ox_lib and qbx_core.
-2. Edit `config.lua`: locations, who may use each one, prices and the command.
-3. Give admins access: `add_ace group.admin blaze_mechanic.admin allow`. They can use /mechanic and every location, and `/mechanicadmin` opens everything anywhere for free.
+1. Put `blaze_mechanic` in your resources and add `ensure blaze_mechanic` after ox_lib, oxmysql and qbx_core.
+2. Edit `config.lua`: prices, the commands and the default shops. Make more shops in game with `/mechanicbuilder`.
+3. Give admins access: `add_ace group.admin blaze_mechanic.admin allow`. They can use /mechanic and every location, `/mechanicadmin` opens everything anywhere for free, and `/mechanicbuilder` opens the shop creator.
 
 ## Config
 
@@ -39,18 +54,20 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 | `Config.Lation` | `'auto'` (Lation when it runs), `true`, or `false` (always ox_lib) |
 | `Config.Command` | `/mechanic` on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
 | `Config.AdminCommand` | `/mechanicadmin`: admins open every option anywhere, free (even when /mechanic is off) |
-| `Config.Locations` | Each spot: label, coords, radius, jobs, onDuty, free, priceMultiplier, options, blip |
+| `Config.Builder` | `/mechanicbuilder` shop creator on or off, and its command name |
+| `Config.Locations` | Default shops: label, coords, mode (`'menu'` or `'carwash'`), radius, jobs, onDuty, free, priceMultiplier, options, blip |
+| `Config.CarWashSpray` | Water spray on the car while it's washed |
 | `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
 | `Config.SaveToGarage` | Save changes to owned vehicles |
 | `Config.Camera` | Customize camera on or off, field of view, drag speed, zoom step |
-| `Config.Logs` | Logs to ox_lib's logger, Discord and/or the console; turn each event (repair, clean, customize, denied) on or off |
+| `Config.Logs` | Logs to ox_lib's logger, Discord and/or the console; turn each event (repair, clean, customize, denied, builder) on or off |
 
 Every check (jobs, distance, price) happens again on the server, so the client can't skip paying.
 
 ## Logs
 
-Every repair, clean, saved customization (plate, price, what changed, saved to garage or not) and every player turned away is logged. Discord logs are off by default. To turn them on, set `Config.Logs.discord.enabled = true` and put the webhook in `server.cfg` (never in the config, so it stays out of the repo):
+Every repair, car wash, saved customization (plate, price, what changed, saved to garage or not) every player turned away and every change made in the shop creator is logged. Discord logs are off by default. To turn them on, set `Config.Logs.discord.enabled = true` and put the webhook in `server.cfg` (never in the config, so it stays out of the repo):
 
 ```
 set blaze_mechanic_webhook "https://discord.com/api/webhooks/..."
@@ -61,7 +78,7 @@ Each Discord post is titled `Blaze Mechanic · <Event>`.
 ## Export
 
 ```lua
-exports.blaze_mechanic:Open('command') -- or a location index from Config.Locations
+exports.blaze_mechanic:Open('command') -- or a shop key: 'd1' is the first shop in Config.Locations
 ```
 
 ## Support

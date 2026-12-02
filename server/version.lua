@@ -68,7 +68,7 @@ local function banner()
     for _, l in ipairs(logo()) do print(l) end
     print(boxed(''))
     print(boxed(('  ^7MECHANIC ^1v%s^7  ·  Qbox · %s'):format(VERSION, ui)))
-    print(boxed(('  %d locations · command: %s'):format(#(Config.Locations or {}), cmd)))
+    print(boxed(('  %d shops · command: %s'):format(ShopCount and ShopCount() or 0, cmd)))
     print(boxed('  ^2Fully started.^7 ' .. TAGLINES[math.random(#TAGLINES)]))
     print(boxed('  ^3Support & updates:^7 ' .. DISCORD .. ' '))
     print(line)

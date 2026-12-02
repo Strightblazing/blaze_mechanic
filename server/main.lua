@@ -2,9 +2,7 @@
 -- Every action is checked here again (the client can't skip paying or open a locked spot).
 local RES = GetCurrentResourceName()
 
-local function isAdmin(src)
-    return Config.AdminAce and IsPlayerAceAllowed(src, Config.AdminAce)
-end
+local isAdmin = IsMechanicAdmin -- server/shops.lua
 
 --- true when the player has one of the jobs (or jobs is false = anyone)
 local function hasJob(src, jobs, onDuty)
@@ -19,7 +17,7 @@ local function hasJob(src, jobs, onDuty)
     return true
 end
 
---- What this player may do from 'command' or a location index. nil + reason when they can't.
+--- What this player may do from 'command', 'admin' or a shop key ('d1', 'c1700000000'). nil + reason when they can't.
 ---@return table|nil ctx { label, free, multiplier, options }, string? reason
 local function context(src, where)
     local admin = isAdmin(src)
@@ -37,7 +35,7 @@ local function context(src, where)
         return { label = 'Mechanic', free = c.free == true, multiplier = 1.0, options = c.options or {} }
     end
 
-    local loc = type(where) == 'number' and Config.Locations[where]
+    local loc = type(where) == 'string' and Shops[where]
     if not loc then return nil, 'Unknown mechanic spot.' end
     local ped = GetPlayerPed(src)
     if #(GetEntityCoords(ped) - loc.coords) > (loc.radius or 6.0) + 10.0 then
@@ -46,8 +44,10 @@ local function context(src, where)
     if not admin and not hasJob(src, loc.jobs, loc.onDuty) then
         return nil, loc.label .. ' only works on vehicles for its own staff.'
     end
-    return { label = loc.label, free = loc.free == true, multiplier = loc.priceMultiplier or 1.0,
-        options = loc.options or { customize = true, repair = true, clean = true } }
+    -- a car wash only washes
+    local options = loc.mode == 'carwash' and { customize = false, repair = false, clean = true }
+        or loc.options or { customize = true, repair = true, clean = true }
+    return { label = loc.label, free = loc.free == true, multiplier = loc.priceMultiplier or 1.0, mode = loc.mode, options = options }
 end
 
 --- Take money: Config.Payment first, the other account if it's short. true when paid (or free).
@@ -68,7 +68,7 @@ end
 local function placeName(where)
     if where == 'command' then return '/' .. ((Config.Command and Config.Command.name) or 'mechanic') end
     if where == 'admin' then return '/' .. ((Config.AdminCommand and Config.AdminCommand.name) or 'mechanicadmin') end
-    local loc = type(where) == 'number' and Config.Locations[where]
+    local loc = type(where) == 'string' and Shops[where]
     return loc and loc.label or tostring(where)
 end
 
@@ -99,7 +99,7 @@ lib.callback.register(RES .. ':service', function(src, where, kind)
     if not pay(src, price, 'blaze-mechanic-' .. kind) then
         return false, ('You need $%d for that.'):format(price)
     end
-    Logs.log(kind, src, ('%s %s a vehicle at %s.'):format(Logs.who(src), kind == 'repair' and 'repaired' or 'cleaned', placeName(where)),
+    Logs.log(kind, src, ('%s %s a vehicle at %s.'):format(Logs.who(src), kind == 'repair' and 'repaired' or 'washed', placeName(where)),
         { Place = placeName(where), Plate = plateOf(src), Price = price > 0 and money(price) or 'free' })
     return true, price
 end)

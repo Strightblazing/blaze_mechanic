@@ -12,7 +12,7 @@ local events = cfg.events or {}
 Logs = {}
 
 local COLOURS = { -- Discord embed colours per kind of event
-    repair = 0xF0A93B, clean = 0x2DD4BF, customize = 0x5AA9FF, denied = 0xE5484D,
+    repair = 0xF0A93B, clean = 0x2DD4BF, customize = 0x5AA9FF, denied = 0xE5484D, builder = 0x8F99A5,
 }
 
 -- "Steven Blaze (ABC12345) [12]"

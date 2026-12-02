@@ -39,8 +39,22 @@ end
 
 local SERVICES = {
     repair = { label = 'Repairing vehicle...', done = 'Vehicle repaired', apply = repair, icon = 'screwdriver-wrench' },
-    clean = { label = 'Cleaning vehicle...', done = 'Vehicle cleaned', apply = clean, icon = 'soap' },
+    clean = { label = 'Washing vehicle...', done = 'Vehicle washed', apply = clean, icon = 'soap' },
 }
+
+--- Water spray on the car while it's washed. Returns a function that stops it.
+local function spray(v)
+    if Config.CarWashSpray == false then return function() end end
+    local ok = pcall(lib.requestNamedPtfxAsset, 'core', 3000)
+    if not ok then return function() end end
+    local min, max = GetModelDimensions(GetEntityModel(v))
+    local handles = {}
+    for _, off in ipairs({ vec3(min.x - 0.3, 0.0, max.z), vec3(max.x + 0.3, 0.0, max.z), vec3(0.0, max.y + 0.3, max.z), vec3(0.0, min.y - 0.3, max.z) }) do
+        UseParticleFxAssetNextCall('core')
+        handles[#handles + 1] = StartParticleFxLoopedOnEntity('ent_amb_waterfall_splash_p', v, off.x, off.y, off.z, 0.0, 0.0, 0.0, 1.0, false, false, false)
+    end
+    return function() for _, h in ipairs(handles) do StopParticleFxLooped(h, false) end end
+end
 
 --- Repair or clean: the work first (can be cancelled, nothing is paid), then pay, then it's done
 local function service(where, ctx, v, kind)
@@ -48,10 +62,12 @@ local function service(where, ctx, v, kind)
     local s = SERVICES[kind]
     working = true
     FreezeEntityPosition(v, true)
+    local stopSpray = kind == 'clean' and spray(v) or function() end
     local finished = UI.progress({
         duration = Config.Durations[kind] or 5000, label = s.label, icon = s.icon, canCancel = true,
         disable = { car = true, move = true, combat = true },
     })
+    stopSpray()
     FreezeEntityPosition(v, false)
     working = false
     if not finished then return UI.notify({ type = 'inform', title = 'Blaze Mechanic', description = 'Cancelled.' }) end
@@ -66,7 +82,7 @@ end
 
 local function pct(x) return math.max(0, math.min(100, math.floor(x / 10 + 0.5))) end
 
----@param where 'command'|number 'command' or the index in Config.Locations
+---@param where string 'command', 'admin' or a shop key
 function Mechanic.open(where)
     if working or Customize.active() then return end
     local v = drivenVehicle()
@@ -74,6 +90,9 @@ function Mechanic.open(where)
 
     local ctx, reason = lib.callback.await(RES .. ':access', false, where)
     if not ctx then return UI.notify({ type = 'error', title = 'Blaze Mechanic', description = reason or 'You can\'t use this.' }) end
+
+    -- a car wash washes right away, no menu
+    if ctx.mode == 'carwash' then return service(where, ctx, v, 'clean') end
 
     local engine, body = GetVehicleEngineHealth(v), GetVehicleBodyHealth(v)
     local dirt = GetVehicleDirtLevel(v) -- 0 clean .. 15 filthy
@@ -90,7 +109,7 @@ function Mechanic.open(where)
             onSelect = function() CreateThread(function() service(where, ctx, v, 'repair') end) end }
     end
     if ctx.options.clean ~= false then
-        options[#options + 1] = { title = 'Clean Vehicle',
+        options[#options + 1] = { title = 'Car Wash',
             description = ('%d%% clean · %s'):format(math.floor((1 - dirt / 15) * 100 + 0.5), priceText(servicePrice(ctx, 'clean'))),
             icon = 'soap', iconColor = '#2DD4BF', progress = math.floor((1 - dirt / 15) * 100 + 0.5),
             onSelect = function() CreateThread(function() service(where, ctx, v, 'clean') end) end }
@@ -100,6 +119,9 @@ function Mechanic.open(where)
 end
 
 exports('Open', Mechanic.open)
+
+function Mechanic.busy() return working or Customize.active() end
+function Mechanic.drivenVehicle() return drivenVehicle() end
 
 ---------------------------------------------------------------------------------------------------
 -- Command
@@ -114,50 +136,3 @@ if Config.AdminCommand and Config.AdminCommand.enabled then
     TriggerEvent('chat:addSuggestion', '/' .. Config.AdminCommand.name, 'Admin: open the full mechanic menu anywhere, free')
 end
 
----------------------------------------------------------------------------------------------------
--- Locations: blip + drive in and press E
----------------------------------------------------------------------------------------------------
-local blips, prompt = {}, nil
-
-local function setPrompt(text)
-    if prompt == text then return end
-    prompt = text
-    UI.textUI(text or false, text and { icon = 'wrench' } or nil)
-end
-
-for i, loc in ipairs(Config.Locations or {}) do
-    if loc.blip then
-        local b = AddBlipForCoord(loc.coords.x, loc.coords.y, loc.coords.z)
-        SetBlipSprite(b, loc.blip.sprite or 72)
-        SetBlipColour(b, loc.blip.color or 47)
-        SetBlipScale(b, loc.blip.scale or 0.7)
-        SetBlipAsShortRange(b, true)
-        BeginTextCommandSetBlipName('STRING')
-        AddTextComponentSubstringPlayerName(loc.label)
-        EndTextCommandSetBlipName(b)
-        blips[#blips + 1] = b
-    end
-
-    lib.points.new({
-        coords = loc.coords,
-        distance = loc.radius or 6.0,
-        onExit = function() if prompt then setPrompt(nil) end end,
-        nearby = function()
-            if working or Customize.active() or IsNuiFocused() or not drivenVehicle() then
-                if prompt then setPrompt(nil) end
-                return
-            end
-            setPrompt('[E] ' .. loc.label)
-            if IsControlJustReleased(0, Config.InteractKey or 38) then
-                setPrompt(nil)
-                Mechanic.open(i)
-            end
-        end,
-    })
-end
-
-AddEventHandler('onResourceStop', function(name)
-    if name ~= RES then return end
-    for _, b in ipairs(blips) do RemoveBlip(b) end
-    if prompt then UI.textUI(false) end
-end)
