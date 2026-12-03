@@ -32,6 +32,14 @@ local function apply(visible)
     DisplayRadar(visible)
 end
 
+--- Siren controller (Config.Hud.lvc, e.g. Blaze LVC): hide / show its siren box through its SetHudHidden export,
+--- without changing the player's own setting. Returns true when the export did it.
+local function sirenBox(visible)
+    local res = H.lvc
+    if not res or res == '' or GetResourceState(res) ~= 'started' then return false end
+    return pcall(function() exports[res]:SetHudHidden(not visible) end)
+end
+
 --- Show / hide the HUD for a reason ('customize' or 'work'); it comes back once no reason wants it hidden
 function Hud.set(visible, reason)
     if H.enabled == false then return end
@@ -42,7 +50,8 @@ function Hud.set(visible, reason)
     if show == shown then return end
     shown = show
     apply(show)
-    if not show and H.hideGameHud ~= false then
+    local handled = sirenBox(show)
+    if not show and not handled and H.hideGameHud ~= false then
         -- hide the game's own HUD every frame too. Luxart Vehicle Control (LVC) and other HUDs that follow
         -- the game's HUD hide themselves while it's hidden, and come back on their own afterwards.
         CreateThread(function()
@@ -55,5 +64,5 @@ function Hud.set(visible, reason)
 end
 
 AddEventHandler('onResourceStop', function(name)
-    if name == RES and not shown then apply(true) end
+    if name == RES and not shown then apply(true) sirenBox(true) end
 end)

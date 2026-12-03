@@ -87,6 +87,7 @@ Config.Hud = {
     hideWhileCustomizing = true,
     hideWhileWorking = true,  -- also during a car wash or repair (false = keep the HUD up then)
     hideGameHud = true,       -- also hide the game's own HUD, which hides Luxart Vehicle Control (LVC) and similar HUDs
+    lvc = 'blaze_lvc',        -- siren controller with a SetHudHidden export (e.g. Blaze LVC): its siren box hides too
     -- your own function (true = show, false = hide):
     toggle = function(visible) exports['my_hud']:toggleHud(visible) end,
     -- or a HUD export that takes true / false:

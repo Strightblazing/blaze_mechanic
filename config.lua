@@ -81,6 +81,9 @@ Config.Hud = {
     hideWhileCustomizing = true,
     hideWhileWorking = true,  -- also during a car wash or repair (false = keep the HUD up then)
     hideGameHud = true,       -- also hide the game's own HUD, which hides Luxart Vehicle Control (LVC) and similar HUDs
+    -- Siren controller whose siren box hides with the HUD, through its SetHudHidden export. Example: Blaze LVC.
+    -- When it's running, the game HUD is left alone; when it isn't, hideGameHud above is used. nil = off.
+    lvc = 'blaze_lvc',
     toggle = nil,
     shareWithBossMenu = true,
     resource = 'element_hud',
