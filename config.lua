@@ -79,7 +79,7 @@ Config.Prices = {
 Config.Hud = {
     enabled = true,
     hideWhileCustomizing = true,
-    hideWhileWorking = false, -- also during a car wash or repair
+    hideWhileWorking = true,  -- also during a car wash or repair (false = keep the HUD up then)
     toggle = nil,
     shareWithBossMenu = true,
     resource = 'element_hud',

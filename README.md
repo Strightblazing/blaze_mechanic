@@ -85,7 +85,7 @@ The HUD hides while you customize so it doesn't cover the car, and comes back wh
 Config.Hud = {
     enabled = true,
     hideWhileCustomizing = true,
-    hideWhileWorking = false, -- also during a car wash or repair
+    hideWhileWorking = true,  -- also during a car wash or repair (false = keep the HUD up then)
     -- your own function (true = show, false = hide):
     toggle = function(visible) exports['my_hud']:toggleHud(visible) end,
     -- or a HUD export that takes true / false:
