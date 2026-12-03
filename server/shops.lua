@@ -50,8 +50,21 @@ function NormalizeShop(raw)
         }
     end
 
+    -- 'zone' = drive in and press E; 'prop' = target a prop on foot (works on the nearest vehicle in the area)
+    local interact = raw.interact == 'prop' and 'prop' or 'zone'
+    local prop
+    if interact == 'prop' then
+        local p = type(raw.prop) == 'table' and raw.prop or {}
+        local model = type(p.model) == 'string' and p.model:match('^[%w_]+$') and p.model:sub(1, 64)
+            or (mode == 'carwash' and 'prop_cs_bucket_s' or 'prop_toolchest_05')
+        prop = { model = model, coords = vec(p.coords) or coords, heading = (tonumber(p.heading) or 0.0) % 360 }
+    end
+
     return {
         label = tostring(raw.label or (mode == 'carwash' and 'Car Wash' or 'Mechanic')):sub(1, 60),
+        interact = interact,
+        prop = prop,
+        emergencyOnly = raw.emergencyOnly == true or nil,
         coords = coords,
         radius = clamp(tonumber(raw.radius) or 6.0, 2.0, 30.0),
         mode = mode,
@@ -69,6 +82,10 @@ local function encode(shop)
     local copy = {}
     for k, v in pairs(shop) do copy[k] = v end
     if shop.coords then copy.coords = { x = shop.coords.x, y = shop.coords.y, z = shop.coords.z } end
+    if shop.prop then
+        local c = shop.prop.coords
+        copy.prop = { model = shop.prop.model, heading = shop.prop.heading, coords = c and { x = c.x, y = c.y, z = c.z } or nil }
+    end
     if shop.blip == nil and not shop.deleted then copy.blip = false end
     return json.encode(copy)
 end

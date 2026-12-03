@@ -1,9 +1,12 @@
--- Shops and car washes on the map: blip + drive in and press E. The list comes from the server
--- (config.lua defaults plus what the creator saved) and is rebuilt live whenever it changes.
+-- Shops and car washes on the map. The list comes from the server (config.lua defaults plus what the creator
+-- saved) and is rebuilt live whenever it changes. Two ways to use a shop:
+--   zone: drive in and press E (works on the vehicle you're driving)
+--   prop: a prop (tool chest, bucket...) you target on foot; it works on the nearest vehicle parked in the area.
+--         Uses ox_target when it runs, otherwise [E] next to the prop.
 local RES = GetCurrentResourceName()
 
 ShopList = {}
-local points, blips, prompt = {}, {}, nil
+local points, blips, props, prompt = {}, {}, {}, nil
 
 local function setPrompt(text, icon)
     if prompt == text then return end
@@ -11,11 +14,80 @@ local function setPrompt(text, icon)
     UI.textUI(text or false, text and { icon = icon or 'wrench' } or nil)
 end
 
+local function useTarget() return GetResourceState('ox_target') == 'started' end
+
 local function clear()
     for _, p in pairs(points) do p:remove() end
     for _, b in pairs(blips) do RemoveBlip(b) end
-    points, blips = {}, {}
+    for _, obj in pairs(props) do
+        if DoesEntityExist(obj) then
+            if useTarget() then pcall(function() exports.ox_target:removeLocalEntity(obj) end) end
+            DeleteEntity(obj)
+        end
+    end
+    points, blips, props = {}, {}, {}
     if prompt then setPrompt(nil) end
+end
+
+local function actionLabel(shop)
+    return (shop.mode == 'carwash' and 'Wash vehicle · ' or 'Mechanic · ') .. shop.label
+end
+
+--- Prop shops: work on the car parked in the area
+local function useProp(key, shop)
+    local v = Mechanic.vehicleAt(shop)
+    if not v then
+        return UI.notify({ type = 'error', title = 'Blaze Mechanic', description = 'Park a vehicle in the shop area first.' })
+    end
+    if shop.emergencyOnly and not Mechanic.isEmergency(v) then
+        return UI.notify({ type = 'error', title = 'Blaze Mechanic', description = shop.label .. ' only works on emergency vehicles.' })
+    end
+    Mechanic.open(key, v)
+end
+
+local function spawnProp(key, shop)
+    local p = shop.prop
+    local model = joaat(p.model)
+    if not IsModelInCdimage(model) then
+        return print(('^3[%s]^7 Shop "%s": prop model %s doesn\'t exist.'):format(RES, shop.label, p.model))
+    end
+    lib.requestModel(model, 5000)
+    local c = p.coords or shop.coords
+    local obj = CreateObject(model, c.x, c.y, c.z, false, false, false)
+    SetEntityHeading(obj, p.heading or 0.0)
+    PlaceObjectOnGroundProperly(obj)
+    FreezeEntityPosition(obj, true)
+    SetEntityInvincible(obj, true)
+    SetModelAsNoLongerNeeded(model)
+    props[key] = obj
+
+    if useTarget() then
+        exports.ox_target:addLocalEntity(obj, {
+            {
+                name = 'blaze_mechanic_' .. key, label = actionLabel(shop), distance = 2.5,
+                icon = shop.mode == 'carwash' and 'fas fa-soap' or 'fas fa-wrench',
+                canInteract = function() return not Mechanic.busy() and not cache.vehicle end,
+                onSelect = function() useProp(key, shop) end,
+            },
+        })
+    else
+        -- no ox_target: [E] when you stand next to the prop
+        points[key .. ':prop'] = lib.points.new({
+            coords = vec3(c.x, c.y, c.z), distance = 2.0,
+            onExit = function() if prompt then setPrompt(nil) end end,
+            nearby = function()
+                if Mechanic.busy() or IsNuiFocused() or cache.vehicle then
+                    if prompt then setPrompt(nil) end
+                    return
+                end
+                setPrompt('[E] ' .. actionLabel(shop), shop.mode == 'carwash' and 'soap' or 'wrench')
+                if IsControlJustReleased(0, Config.InteractKey or 38) then
+                    setPrompt(nil)
+                    useProp(key, shop)
+                end
+            end,
+        })
+    end
 end
 
 local function build(shops)
@@ -35,23 +107,42 @@ local function build(shops)
             blips[key] = b
         end
 
-        local carwash = shop.mode == 'carwash'
-        points[key] = lib.points.new({
-            coords = coords,
-            distance = shop.radius or 6.0,
-            onExit = function() if prompt then setPrompt(nil) end end,
-            nearby = function()
-                if Mechanic.busy() or IsNuiFocused() or not Mechanic.drivenVehicle() then
-                    if prompt then setPrompt(nil) end
-                    return
-                end
-                setPrompt(('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label), carwash and 'soap' or 'wrench')
-                if IsControlJustReleased(0, Config.InteractKey or 38) then
-                    setPrompt(nil)
-                    Mechanic.open(key)
-                end
-            end,
-        })
+        if shop.interact == 'prop' and shop.prop then
+            -- only spawn the prop when someone is close (it's a local object)
+            points[key .. ':near'] = lib.points.new({
+                coords = vec3((shop.prop.coords or coords).x, (shop.prop.coords or coords).y, (shop.prop.coords or coords).z),
+                distance = 80.0,
+                onEnter = function() if not props[key] then spawnProp(key, shop) end end,
+                onExit = function()
+                    local obj = props[key]
+                    if obj and DoesEntityExist(obj) then
+                        if useTarget() then pcall(function() exports.ox_target:removeLocalEntity(obj) end) end
+                        DeleteEntity(obj)
+                    end
+                    props[key] = nil
+                    if points[key .. ':prop'] then points[key .. ':prop']:remove() points[key .. ':prop'] = nil end
+                end,
+            })
+        else
+            local carwash = shop.mode == 'carwash'
+            points[key] = lib.points.new({
+                coords = coords,
+                distance = shop.radius or 6.0,
+                onExit = function() if prompt then setPrompt(nil) end end,
+                nearby = function()
+                    local v = Mechanic.drivenVehicle()
+                    if Mechanic.busy() or IsNuiFocused() or not v or (shop.emergencyOnly and not Mechanic.isEmergency(v)) then
+                        if prompt then setPrompt(nil) end
+                        return
+                    end
+                    setPrompt(('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label), carwash and 'soap' or 'wrench')
+                    if IsControlJustReleased(0, Config.InteractKey or 38) then
+                        setPrompt(nil)
+                        Mechanic.open(key)
+                    end
+                end,
+            })
+        end
     end
 end
 

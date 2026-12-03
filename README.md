@@ -20,6 +20,10 @@ Open it at a mechanic shop (drive in, press **E**) or with **/mechanic** (admins
 
 **Car washes** are their own kind of shop: drive in, press **E** and it washes right away, no menu.
 
+A shop can also use a **prop** instead of the drive-in E: park in the shop area, get out and target the prop (tool chest, workbench, bucket...). It works on the nearest car parked in the area; Customize puts you in the driver seat. With ox_target off, press **E** next to the prop. Turn off **Show on the map** to keep a shop hidden.
+
+Any shop can be locked to **emergency vehicles only** (police, EMS and fire vehicles).
+
 Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, through qbx_vehicles).
 
 ## Shop creator
@@ -27,8 +31,8 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 **/mechanicbuilder** (admins) makes and edits shops in game. Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
 
 - **New mechanic shop here** / **New car wash here**: made where you stand
-- **Edit details**: name, type (mechanic shop or car wash), what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, free or a price multiplier, map icon and colour
-- **Move here**, **Teleport there**, **Delete**
+- **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, or target a prop on foot) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, free or a price multiplier, map icon and colour
+- **Move here** (for prop shops: the parking area), **Place prop here**, **Teleport there**, **Delete**
 - **Show areas**: draws each shop's area on the ground so you can see where E works
 - **Restore default shops**: puts the shops from `config.lua` back the way the config has them
 
@@ -39,6 +43,7 @@ The shops in `config.lua` (`Config.Locations`) are the defaults; the creator can
 - [ox_lib](https://github.com/communityox/ox_lib)
 - [oxmysql](https://github.com/communityox/oxmysql) (saves the shops from the creator)
 - [qbx_core](https://github.com/Qbox-project/qbx_core) (qbx_vehicles to save mods to owned vehicles)
+- Optional: [ox_target](https://github.com/communityox/ox_target) for prop shops (without it you press E next to the prop)
 - Optional: [Lation UI](https://lationscripts.com) (`lation_ui`). While it runs, every menu, dialog, notification and progress bar uses it. Otherwise ox_lib.
 
 ## Install
@@ -55,7 +60,7 @@ The shops in `config.lua` (`Config.Locations`) are the defaults; the creator can
 | `Config.Command` | `/mechanic` on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
 | `Config.AdminCommand` | `/mechanicadmin`: admins open every option anywhere, free (even when /mechanic is off) |
 | `Config.Builder` | `/mechanicbuilder` shop creator on or off, and its command name |
-| `Config.Locations` | Default shops: label, coords, mode (`'menu'` or `'carwash'`), radius, jobs, onDuty, free, priceMultiplier, options, blip |
+| `Config.Locations` | Default shops: label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'` or `'prop'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.CarWashSpray` | Water spray on the car while it's washed |
 | `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |

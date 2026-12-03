@@ -38,7 +38,9 @@ local function context(src, where)
     local loc = type(where) == 'string' and Shops[where]
     if not loc then return nil, 'Unknown mechanic spot.' end
     local ped = GetPlayerPed(src)
-    if #(GetEntityCoords(ped) - loc.coords) > (loc.radius or 6.0) + 10.0 then
+    local pos = GetEntityCoords(ped)
+    local nearProp = loc.prop and #(pos - loc.prop.coords) < 6.0
+    if not nearProp and #(pos - loc.coords) > (loc.radius or 6.0) + 10.0 then
         return nil, 'You are too far from ' .. loc.label .. '.'
     end
     if not admin and not hasJob(src, loc.jobs, loc.onDuty) then
@@ -47,7 +49,8 @@ local function context(src, where)
     -- a car wash only washes
     local options = loc.mode == 'carwash' and { customize = false, repair = false, clean = true }
         or loc.options or { customize = true, repair = true, clean = true }
-    return { label = loc.label, free = loc.free == true, multiplier = loc.priceMultiplier or 1.0, mode = loc.mode, options = options }
+    return { label = loc.label, free = loc.free == true, multiplier = loc.priceMultiplier or 1.0, mode = loc.mode, options = options,
+        emergencyOnly = loc.emergencyOnly, interact = loc.interact, coords = loc.coords, radius = loc.radius }
 end
 
 --- Take money: Config.Payment first, the other account if it's short. true when paid (or free).
@@ -72,8 +75,10 @@ local function placeName(where)
     return loc and loc.label or tostring(where)
 end
 
-local function plateOf(src)
-    local v = GetVehiclePedIsIn(GetPlayerPed(src), false)
+--- The plate of the vehicle the player is in, or of netId (a vehicle worked on from outside)
+local function plateOf(src, netId)
+    local v = netId and NetworkGetEntityFromNetworkId(netId) or 0
+    if v == 0 or not DoesEntityExist(v) then v = GetVehiclePedIsIn(GetPlayerPed(src), false) end
     return v ~= 0 and (GetVehicleNumberPlateText(v):gsub('^%s+', ''):gsub('%s+$', '')) or 'none'
 end
 
@@ -90,17 +95,23 @@ lib.callback.register(RES .. ':access', function(src, where)
 end)
 
 --- Repair or clean: returns true when paid (the client then does the work)
-lib.callback.register(RES .. ':service', function(src, where, kind)
+lib.callback.register(RES .. ':service', function(src, where, kind, netId)
     local ctx, reason = context(src, where)
     if not ctx then return false, reason end
     if kind ~= 'repair' and kind ~= 'clean' then return false, 'Unknown service.' end
     if ctx.options[kind] == false then return false, 'That isn\'t offered here.' end
+    if netId then -- worked on from outside (prop shops): the vehicle must be right there
+        local v = NetworkGetEntityFromNetworkId(netId)
+        if not v or v == 0 or not DoesEntityExist(v) or #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(v)) > 12.0 then
+            return false, 'The vehicle isn\'t close enough.'
+        end
+    end
     local price = ctx.free and 0 or math.floor((Config.Prices[kind] or 0) * ctx.multiplier + 0.5)
     if not pay(src, price, 'blaze-mechanic-' .. kind) then
         return false, ('You need $%d for that.'):format(price)
     end
     Logs.log(kind, src, ('%s %s a vehicle at %s.'):format(Logs.who(src), kind == 'repair' and 'repaired' or 'washed', placeName(where)),
-        { Place = placeName(where), Plate = plateOf(src), Price = price > 0 and money(price) or 'free' })
+        { Place = placeName(where), Plate = plateOf(src, netId), Price = price > 0 and money(price) or 'free' })
     return true, price
 end)
 

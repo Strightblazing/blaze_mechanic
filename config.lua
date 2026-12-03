@@ -80,6 +80,9 @@ Config.SaveToGarage = true
 
 -- Default shops (the creator, /mechanicbuilder, can edit or delete these and add more). Drive in, press E.
 -- Each one can set: mode ('menu' = mechanic shop, 'carwash' = washes right away), jobs (false = anyone, or { mechanic = 0 }), onDuty, free, priceMultiplier, options, blip (false = none)
+--   interact = 'prop' + prop = { model = 'prop_toolchest_05', coords = vec3(...), heading = 0.0 }: target the prop on foot,
+--   it works on the nearest car parked within radius of coords (default: drive in and press E)
+--   emergencyOnly = true: only emergency-class vehicles (police, EMS, fire)
 Config.InteractKey = 38 -- E
 Config.Locations = {
     {

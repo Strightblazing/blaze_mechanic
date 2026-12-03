@@ -52,6 +52,20 @@ end
 
 local openList, openShop -- menus (defined below)
 
+-- Props you can pick for "target a prop" shops (or type any model name in the form)
+local PROPS = {
+    { value = 'prop_toolchest_05', label = 'Tool chest (large)' }, { value = 'prop_toolchest_01', label = 'Tool chest (small)' },
+    { value = 'prop_tool_bench02', label = 'Workbench' }, { value = 'prop_compressor_03', label = 'Air compressor' },
+    { value = 'prop_carjack', label = 'Car jack' }, { value = 'prop_cs_bucket_s', label = 'Bucket (car wash)' },
+}
+
+--- Where a prop goes when it's placed: a step in front of you, facing you
+local function propSpot()
+    local c = GetOffsetFromEntityInWorldCoords(cache.ped, 0.0, 1.2, -0.95)
+    return { x = math.floor(c.x * 100 + 0.5) / 100, y = math.floor(c.y * 100 + 0.5) / 100, z = math.floor(c.z * 100 + 0.5) / 100 },
+        (GetEntityHeading(cache.ped) + 180.0) % 360
+end
+
 --- The details form. Returns the edited raw shop, or nil when cancelled.
 local function details(shop, isNew)
     local jobsDefault = {}
@@ -62,38 +76,60 @@ local function details(shop, isNew)
     if o.repair ~= false then offers[#offers + 1] = 'repair' end
     if o.clean ~= false then offers[#offers + 1] = 'clean' end
     local blip = shop.blip or {}
+    local prop = shop.prop or {}
+    local propModel = prop.model or (shop.mode == 'carwash' and 'prop_cs_bucket_s' or 'prop_toolchest_05')
+    local isPreset = false
+    for _, p in ipairs(PROPS) do if p.value == propModel then isPreset = true end end
 
     local values = UI.input(isNew and 'New ' .. typeName(shop):lower() or ('Edit ' .. shop.label), {
-        { type = 'input', label = 'Name', default = shop.label, required = true, max = 60 },
-        { type = 'select', label = 'Type', default = shop.mode or 'menu', required = true, options = {
+        { type = 'input', label = 'Name', default = shop.label, required = true, max = 60 },                       -- 1
+        { type = 'select', label = 'Type', default = shop.mode or 'menu', required = true, options = {              -- 2
             { value = 'menu', label = 'Mechanic shop (opens the menu)' },
-            { value = 'carwash', label = 'Car wash (press E, washes right away)' },
+            { value = 'carwash', label = 'Car wash (washes right away)' },
         } },
-        { type = 'multi-select', label = 'What the menu offers (mechanic shop)', default = offers, options = {
+        { type = 'select', label = 'How you use it', default = shop.interact or 'zone', required = true, options = { -- 3
+            { value = 'zone', label = 'Drive in and press E' },
+            { value = 'prop', label = 'Target a prop on foot (works on the car parked in the area)' },
+        } },
+        { type = 'select', label = 'Prop', default = isPreset and propModel or PROPS[1].value, options = PROPS },     -- 4
+        { type = 'input', label = 'Or any prop model (leave empty to use the one above)',                          -- 5
+            default = not isPreset and propModel or nil, placeholder = 'prop_toolchest_05' },
+        { type = 'multi-select', label = 'What the menu offers (mechanic shop)', default = offers, options = {      -- 6
             { value = 'customize', label = 'Customize' }, { value = 'repair', label = 'Repair' }, { value = 'clean', label = 'Car Wash' },
         } },
-        { type = 'number', label = 'Radius (metres)', default = shop.radius or 6.0, min = 2, max = 30, precision = 1 },
-        { type = 'multi-select', label = 'Jobs that can use it (empty = anyone)', default = jobsDefault, options = data.jobs, searchable = true },
-        { type = 'checkbox', label = 'Those jobs must be on duty', checked = shop.onDuty == true },
-        { type = 'checkbox', label = 'Free (no charge here)', checked = shop.free == true },
-        { type = 'number', label = 'Price multiplier (1 = config prices)', default = shop.priceMultiplier or 1.0, min = 0, max = 10, precision = 2 },
-        { type = 'checkbox', label = 'Show on the map', checked = shop.blip ~= nil and shop.blip ~= false },
-        { type = 'select', label = 'Map icon', default = blip.sprite or (shop.mode == 'carwash' and 100 or 72), options = BLIP_ICONS },
-        { type = 'select', label = 'Map colour', default = blip.color or (shop.mode == 'carwash' and 3 or 47), options = BLIP_COLORS },
+        { type = 'number', label = 'Radius (metres)', default = shop.radius or 6.0, min = 2, max = 30, precision = 1 }, -- 7
+        { type = 'multi-select', label = 'Jobs that can use it (empty = anyone)', default = jobsDefault,          -- 8
+            options = data.jobs, searchable = true },
+        { type = 'checkbox', label = 'Those jobs must be on duty', checked = shop.onDuty == true },                 -- 9
+        { type = 'checkbox', label = 'Emergency vehicles only', checked = shop.emergencyOnly == true },             -- 10
+        { type = 'checkbox', label = 'Free (no charge here)', checked = shop.free == true },                        -- 11
+        { type = 'number', label = 'Price multiplier (1 = config prices)', default = shop.priceMultiplier or 1.0,   -- 12
+            min = 0, max = 10, precision = 2 },
+        { type = 'checkbox', label = 'Show on the map', checked = shop.blip ~= nil and shop.blip ~= false },       -- 13
+        { type = 'select', label = 'Map icon', default = blip.sprite or (shop.mode == 'carwash' and 100 or 72), options = BLIP_ICONS }, -- 14
+        { type = 'select', label = 'Map colour', default = blip.color or (shop.mode == 'carwash' and 3 or 47), options = BLIP_COLORS }, -- 15
     }, { submitText = 'Save' })
     if not values then return nil end
 
     local options = { customize = false, repair = false, clean = false }
-    for _, v in ipairs(values[3] or {}) do options[v] = true end
+    for _, v in ipairs(values[6] or {}) do options[v] = true end
     local jobs
-    if type(values[5]) == 'table' and #values[5] > 0 then
+    if type(values[8]) == 'table' and #values[8] > 0 then
         jobs = {}
-        for _, name in ipairs(values[5]) do jobs[name] = (shop.jobs and shop.jobs[name]) or 0 end
+        for _, name in ipairs(values[8]) do jobs[name] = (shop.jobs and shop.jobs[name]) or 0 end
+    end
+    local custom = type(values[5]) == 'string' and values[5]:gsub('%s', '') or ''
+    local newProp
+    if values[3] == 'prop' then
+        local spot, heading = prop.coords, prop.heading
+        if not spot then spot, heading = propSpot() end
+        newProp = { model = custom ~= '' and custom or values[4], coords = spot, heading = heading or 0.0 }
     end
     return {
-        label = values[1], mode = values[2], options = options, radius = tonumber(values[4]) or 6.0,
-        jobs = jobs, onDuty = values[6] == true, free = values[7] == true, priceMultiplier = tonumber(values[8]) or 1.0,
-        blip = values[9] == true and { sprite = tonumber(values[10]) or 72, color = tonumber(values[11]) or 47, scale = blip.scale or 0.7 } or false,
+        label = values[1], mode = values[2], interact = values[3], prop = newProp, options = options,
+        radius = tonumber(values[7]) or 6.0, jobs = jobs, onDuty = values[9] == true, emergencyOnly = values[10] == true,
+        free = values[11] == true, priceMultiplier = tonumber(values[12]) or 1.0,
+        blip = values[13] == true and { sprite = tonumber(values[14]) or 72, color = tonumber(values[15]) or 47, scale = blip.scale or 0.7 } or false,
         coords = shop.coords,
     }
 end
@@ -144,51 +180,73 @@ function openShop(key)
     local shop = data and data.shops[key]
     if not shop then return openList() end
     local c = shop.coords
+    local isProp = shop.interact == 'prop' and shop.prop
+
+    --- Save a copy of this shop with one change
+    local function saveWith(change)
+        CreateThread(function()
+            local raw = {}
+            for k, v in pairs(shop) do raw[k] = v end
+            raw.blip = shop.blip or false
+            change(raw)
+            save(key, raw)
+            openShop(key)
+        end)
+    end
+
+    local how = isProp and ('Target the %s'):format(shop.prop.model) or 'Drive in + E'
+    local options = {
+        { title = 'Edit details',
+            description = ('%s · %s · %s · %s%s%s'):format(typeName(shop), how, offersText(shop), whoText(shop),
+                shop.emergencyOnly and ' · Emergency vehicles only' or '', shop.blip and '' or ' · Hidden from the map'),
+            icon = 'pen-to-square', iconColor = '#5AA9FF', onSelect = function()
+                CreateThread(function()
+                    local raw = details(shop, false)
+                    if raw then save(key, raw) end
+                    openShop(key)
+                end)
+            end },
+        { title = isProp and 'Move the parking area here' or 'Move here',
+            description = isProp and 'Where the car parks: the shop works on the nearest car in this area'
+                or 'Put this shop where you are standing',
+            icon = 'location-crosshairs', iconColor = '#F0A93B',
+            onSelect = function() saveWith(function(raw) raw.coords = here() end) end },
+    }
+    if isProp then
+        options[#options + 1] = { title = 'Place prop here', description = 'Puts the prop a step in front of you, facing you',
+            icon = 'cube', iconColor = '#A78BFA', onSelect = function()
+                saveWith(function(raw)
+                    local spot, heading = propSpot()
+                    raw.prop = { model = shop.prop.model, coords = spot, heading = heading }
+                end)
+            end }
+    end
+    options[#options + 1] = { title = 'Teleport there', description = ('%.1f, %.1f, %.1f'):format(c.x, c.y, c.z),
+        icon = 'person-walking-arrow-right', iconColor = '#8F99A5', onSelect = function()
+            local ent = cache.vehicle and GetPedInVehicleSeat(cache.vehicle, -1) == cache.ped and cache.vehicle or cache.ped
+            SetEntityCoords(ent, c.x, c.y, c.z + 0.5, false, false, false, false)
+            openShop(key)
+        end }
+    options[#options + 1] = { title = 'Delete', description = 'Remove this shop for everyone', icon = 'trash', iconColor = '#E5484D',
+        onSelect = function()
+            CreateThread(function()
+                if UI.confirm({ header = 'Delete ' .. shop.label .. '?', content = 'It disappears for everyone right away.',
+                    icon = 'trash', confirm = 'Delete', cancel = 'Keep' }) then
+                    if lib.callback.await(RES .. ':builder:delete', false, key) then
+                        notify(('Deleted "%s".'):format(shop.label), 'success')
+                        refreshData()
+                        return openList()
+                    end
+                    notify('Couldn\'t delete it.', 'error')
+                end
+                openShop(key)
+            end)
+        end }
+
     UI.context({
         id = 'bm:builder:shop', title = shop.label, menu = 'bm:builder',
         onBack = function() refreshData() openList(true) end,
-        options = {
-            { title = 'Edit details', description = ('%s · %s · %s'):format(typeName(shop), offersText(shop), whoText(shop)),
-                icon = 'pen-to-square', iconColor = '#5AA9FF', onSelect = function()
-                    CreateThread(function()
-                        local raw = details(shop, false)
-                        if raw then save(key, raw) end
-                        openShop(key)
-                    end)
-                end },
-            { title = 'Move here', description = 'Put this shop where you are standing', icon = 'location-crosshairs',
-                iconColor = '#F0A93B', onSelect = function()
-                    CreateThread(function()
-                        local raw = {}
-                        for k, v in pairs(shop) do raw[k] = v end
-                        raw.coords = here()
-                        raw.blip = shop.blip or false
-                        save(key, raw)
-                        openShop(key)
-                    end)
-                end },
-            { title = 'Teleport there', description = ('%.1f, %.1f, %.1f'):format(c.x, c.y, c.z), icon = 'person-walking-arrow-right',
-                iconColor = '#8F99A5', onSelect = function()
-                    local ent = cache.vehicle and GetPedInVehicleSeat(cache.vehicle, -1) == cache.ped and cache.vehicle or cache.ped
-                    SetEntityCoords(ent, c.x, c.y, c.z + 0.5, false, false, false, false)
-                    openShop(key)
-                end },
-            { title = 'Delete', description = 'Remove this shop for everyone', icon = 'trash', iconColor = '#E5484D',
-                onSelect = function()
-                    CreateThread(function()
-                        if UI.confirm({ header = 'Delete ' .. shop.label .. '?', content = 'It disappears for everyone right away.',
-                            icon = 'trash', confirm = 'Delete', cancel = 'Keep' }) then
-                            if lib.callback.await(RES .. ':builder:delete', false, key) then
-                                notify(('Deleted "%s".'):format(shop.label), 'success')
-                                refreshData()
-                                return openList()
-                            end
-                            notify('Couldn\'t delete it.', 'error')
-                        end
-                        openShop(key)
-                    end)
-                end },
-        },
+        options = options,
     })
 end
 
