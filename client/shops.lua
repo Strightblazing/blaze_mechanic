@@ -1,13 +1,14 @@
 -- Shops and car washes on the map. The list comes from the server (config.lua defaults plus what the creator
--- saved) and is rebuilt live whenever it changes. Two ways to use a shop:
+-- saved) and is rebuilt live whenever it changes. Each shop uses ONE of three ways:
 --   zone: drive in and press E (works on the vehicle you're driving)
 --   prop: a prop (tool chest, bucket...) you target on foot; it works on the nearest vehicle parked in the area.
---         Uses ox_target when it runs, otherwise [E] next to the prop. Driving into the area also shows the
---         [E] prompt, so you can use it from inside the vehicle.
+--         Uses ox_target when it runs, otherwise [E] next to the prop.
+--   area: no prop, you target the bay area itself, from inside the vehicle or on foot (ox_target; without it [E])
 local RES = GetCurrentResourceName()
 
 ShopList = {}
-local points, blips, props, prompt = {}, {}, {}, nil
+local points, blips, props, zones, prompt = {}, {}, {}, {}, nil
+local useArea
 
 local function setPrompt(text, icon)
     if prompt == text then return end
@@ -26,7 +27,8 @@ local function clear()
             DeleteEntity(obj)
         end
     end
-    points, blips, props = {}, {}, {}
+    for _, id in pairs(zones) do pcall(function() exports.ox_target:removeZone(id) end) end
+    points, blips, props, zones = {}, {}, {}, {}
     if prompt then setPrompt(nil) end
 end
 
@@ -44,6 +46,12 @@ local function useProp(key, shop)
         return UI.notify({ type = 'error', title = 'Blaze Mechanic', description = shop.label .. ' only works on emergency vehicles.' })
     end
     Mechanic.open(key, v)
+end
+
+--- Area shops: the vehicle you're driving, or the nearest one parked in the area when you're on foot
+function useArea(key, shop)
+    if Mechanic.drivenVehicle() then return Mechanic.open(key) end
+    useProp(key, shop)
 end
 
 local function spawnProp(key, shop)
@@ -127,25 +135,41 @@ local function build(shops)
             })
         end
 
-        -- every bay (prop bays too): drive in and press E without getting out
-        do
-            local carwash = shop.mode == 'carwash'
-            local text = ('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label)
+        local range = math.max(shop.radius or 6.0, Config.VehicleRange or 15.0)
+        local carwash = shop.mode == 'carwash'
+
+        if shop.interact == 'area' and useTarget() then
+            -- target the bay area itself: no prop, works from inside the vehicle or on foot
+            zones[key] = exports.ox_target:addSphereZone({
+                coords = coords, radius = range, debug = false,
+                options = {
+                    {
+                        name = 'blaze_mechanic_' .. key, label = actionLabel(shop), distance = range,
+                        icon = carwash and 'fas fa-soap' or 'fas fa-wrench',
+                        canInteract = function() return not Mechanic.busy() end,
+                        onSelect = function() useArea(key, shop) end,
+                    },
+                },
+            })
+        elseif shop.interact ~= 'prop' then
+            -- drive in and press E ('area' bays without ox_target also use this, in the car or on foot)
+            local area = shop.interact == 'area'
+            local text = area and '[E] ' .. actionLabel(shop) or ('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label)
             points[key] = lib.points.new({
                 coords = coords,
-                distance = math.max(shop.radius or 6.0, Config.VehicleRange or 15.0),
+                distance = range,
                 onExit = function() if prompt == text then setPrompt(nil) end end,
                 nearby = function()
                     local v = Mechanic.drivenVehicle()
-                    if Mechanic.busy() or IsNuiFocused() or not v or (shop.emergencyOnly and not Mechanic.isEmergency(v)) then
-                        -- only clear our own prompt (the on-foot prop prompt may be showing)
+                    if Mechanic.busy() or IsNuiFocused() or (not v and not area)
+                        or (v and shop.emergencyOnly and not Mechanic.isEmergency(v)) then
                         if prompt == text then setPrompt(nil) end
                         return
                     end
                     setPrompt(text, carwash and 'soap' or 'wrench')
                     if IsControlJustReleased(0, Config.InteractKey or 38) then
                         setPrompt(nil)
-                        Mechanic.open(key)
+                        if area then useArea(key, shop) else Mechanic.open(key) end
                     end
                 end,
             })

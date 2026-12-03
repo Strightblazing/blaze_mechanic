@@ -100,8 +100,9 @@ local function details(shop, isNew)
         { type = 'select', label = 'How you use it', default = shop.interact or 'zone', required = true, options = { -- 3
             { value = 'zone', label = 'Drive in and press E' },
             { value = 'prop', label = 'Target a prop on foot (works on the car parked in the area)' },
+            { value = 'area', label = 'Target the area, no prop (from inside the vehicle or on foot)' },
         } },
-        { type = 'select', label = 'Prop', default = isPreset and propModel or PROPS[1].value, options = PROPS },     -- 4
+        { type = 'select', label = 'Prop (prop shops only)', default = isPreset and propModel or PROPS[1].value, options = PROPS },     -- 4
         { type = 'input', label = 'Or any prop model (leave empty to use the one above)',                          -- 5
             default = not isPreset and propModel or nil, placeholder = 'prop_toolchest_05' },
         { type = 'multi-select', label = 'What the menu offers (mechanic shop)', default = offers, options = {      -- 6
@@ -217,7 +218,7 @@ function openShop(key)
         end)
     end
 
-    local how = isProp and ('Target the %s'):format(shop.prop.model) or 'Drive in + E'
+    local how = isProp and ('Target the %s'):format(shop.prop.model) or shop.interact == 'area' and 'Target the area' or 'Drive in + E'
     local options = {
         { title = 'Edit details',
             description = ('%s · %s · %s · %s · %s%s%s'):format(typeName(shop), how, offersText(shop), whoText(shop), feeText(shop),

@@ -50,8 +50,9 @@ function NormalizeShop(raw)
         }
     end
 
-    -- 'zone' = drive in and press E; 'prop' = target a prop on foot (works on the nearest vehicle in the area)
-    local interact = raw.interact == 'prop' and 'prop' or 'zone'
+    -- 'zone' = drive in and press E; 'prop' = target a prop on foot; 'area' = target the bay area itself (no prop,
+    -- from inside the vehicle or on foot). prop and area work on the vehicle you drive or the nearest one parked there
+    local interact = (raw.interact == 'prop' or raw.interact == 'area') and raw.interact or 'zone'
     local prop
     if interact == 'prop' then
         local p = type(raw.prop) == 'table' and raw.prop or {}

@@ -22,7 +22,7 @@ What a bay offers:
 
 **Car washes** are their own kind of shop: drive in, press **E** and it washes right away, no menu.
 
-A shop can also use a **prop** instead of the drive-in E: park in the shop area, get out and target the prop (tool chest, workbench, bucket...), or just press **E** while you're still driving in the area. Targeting works on the nearest car parked in the area; Customize puts you in the driver seat. With ox_target off, press **E** next to the prop. Turn off **Show on the map** to keep a shop hidden.
+Each shop uses **one** of three ways: **drive in + E** (a text prompt while you drive in), **target a prop** (park, get out and target the prop: tool chest, workbench, bucket...; it works on the nearest car parked in the area and Customize puts you in the driver seat), or **target the area** (no prop: target the bay itself with ox_target, from inside the vehicle or on foot). Without ox_target the prop and area shops fall back to **E**. Turn off **Show on the map** to keep a shop hidden.
 
 Any shop can be locked to **emergency vehicles only** (police, EMS and fire vehicles).
 
@@ -33,7 +33,7 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 **/mechanicbuilder** (admins) builds and edits bays in game. A new bay starts as: first-responder jobs (`Config.FirstResponders`), on duty, emergency vehicles only, free. Change any of that per bay. To charge them, untick **Free** and set the bay's car wash, repair and customize fees (leave a fee empty to use `Config.Prices`). Money comes from their bank, or cash if the bank is short (`Config.Payment`). Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
 
 - **New service bay here** / **New car wash here**: made where you stand
-- **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, or target a prop on foot) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, **Free** or this bay's own fees (car wash fee, repair fee, customize fee per change), map icon and colour
+- **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, target a prop, or target the area) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, **Free** or this bay's own fees (car wash fee, repair fee, customize fee per change), map icon and colour
 - **Move here** (for prop shops: the parking area), **Place prop here**, **Teleport there**, **Delete**
 - **Show areas**: draws each shop's area on the ground so you can see where E works
 - **Restore default shops**: puts the shops from `config.lua` back the way the config has them
@@ -64,8 +64,8 @@ Shops can also be written in `config.lua` (`Config.Locations`, empty by default)
 | `Config.Command` | `/mechanic` (off by default: opens anywhere without a bay) on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
 | `Config.AdminCommand` | `/mechanicadmin`: admins open every option anywhere, free (even when /mechanic is off) |
 | `Config.Builder` | `/mechanicbuilder` on or off, its command name, and what a new bay starts with (`newShop`) |
-| `Config.VehicleRange` | How far from a bay the [E] prompt shows while you drive (default 15 m, so long trucks don't have to park dead centre). A bay's own radius wins if it's bigger |
-| `Config.Locations` | Shops written by hand (empty by default): label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'` or `'prop'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
+| `Config.VehicleRange` | How far from a bay the drive-in [E] prompt and the area target reach (default 15 m, so long trucks don't have to park dead centre). A bay's own radius wins if it's bigger |
+| `Config.Locations` | Shops written by hand (empty by default): label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'`, `'prop'` or `'area'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.CarWashSpray` | Water spray on the car while it's washed |
 | `Config.Prices` | Fees when a bay has no fees of its own: repair, car wash (`clean`), and customizing per changed item by category. Each bay can be **Free** or set its own fees in the creator |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
