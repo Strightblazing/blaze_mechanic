@@ -73,7 +73,7 @@ local function service(where, ctx, v, kind, onFoot)
     if working then return end
     local s = SERVICES[kind]
     working = true
-    Hud.set(false, 'work')
+    if Hud then Hud.set(false, 'work') end -- client/hud.lua missing (resource not refreshed): carry on without it
     if onFoot then TaskTurnPedToFaceEntity(cache.ped, v, 800) Wait(800) end
     FreezeEntityPosition(v, true)
     local stopSpray = kind == 'clean' and spray(v) or function() end
@@ -86,7 +86,7 @@ local function service(where, ctx, v, kind, onFoot)
     FreezeEntityPosition(v, false)
     if onFoot then ClearPedTasks(cache.ped) end
     working = false
-    Hud.set(true, 'work')
+    if Hud then Hud.set(true, 'work') end -- client/hud.lua missing (resource not refreshed): carry on without it
     if not finished then return UI.notify({ type = 'inform', title = 'Blaze Mechanic', description = 'Cancelled.' }) end
     if not DoesEntityExist(v) then return UI.notify({ type = 'error', title = 'Blaze Mechanic', description = 'The vehicle is gone.' }) end
     if onFoot then

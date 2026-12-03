@@ -573,7 +573,7 @@ local function close()
     end
     Camera.stop()
     S = nil
-    Hud.set(true, 'customize')
+    if Hud then Hud.set(true, 'customize') end -- client/hud.lua missing (resource not refreshed): carry on without it
 end
 
 function Customize.active() return S ~= nil end
@@ -628,7 +628,7 @@ function Customize.start(where, ctx, vehicle)
     SetVehicleModKit(vehicle, 0)
     FreezeEntityPosition(vehicle, true)
     Camera.start(vehicle)
-    Hud.set(false, 'customize')
+    if Hud then Hud.set(false, 'customize') end -- client/hud.lua missing (resource not refreshed): carry on without it
     B['bm:root'](false)
 
     CreateThread(function()
