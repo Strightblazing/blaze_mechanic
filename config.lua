@@ -109,11 +109,11 @@ Config.SaveToGarage = true
 --   label, coords = vec3(...), radius, blip = { sprite, color, scale } (false = hidden from the map)
 --   mode = 'menu' (wash, customize, repair) or 'carwash' (washes right away), options = { customize, repair, clean }
 --   jobs = Config.FirstResponders (or { police = 0 }, false = anyone), onDuty, emergencyOnly, free, priceMultiplier
---   interact = 'prop' + prop = { model = 'prop_toolchest_05', coords = vec3(...), heading = 0.0 }: target the prop on foot,
---   it works on the nearest car parked within radius of coords (default: drive in and press E).
+--   interact = 'prop' + prop = { model = 'prop_toolchest_05', coords = vec3(...), heading = 0.0 }: target the prop from inside the vehicle
+--   (default: drive in and press E).
 --   interact = 'area': no prop, target the bay area itself (from inside the vehicle or on foot)
 Config.InteractKey = 38 -- E
--- How far from a bay's centre the drive-in [E] prompt and the 'area' target reach (metres). A bay's own radius wins if it's bigger.
+-- How far from a bay's centre the drive-in [E] prompt, the prop target and the 'area' target reach (metres). A bay's own radius wins if it's bigger.
 -- Big on purpose: fire trucks and ambulances are long, so you don't have to park dead centre.
 Config.VehicleRange = 15.0
 Config.Locations = {}

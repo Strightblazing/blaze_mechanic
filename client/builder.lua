@@ -99,7 +99,7 @@ local function details(shop, isNew)
         } },
         { type = 'select', label = 'How you use it', default = shop.interact or 'zone', required = true, options = { -- 3
             { value = 'zone', label = 'Drive in and press E' },
-            { value = 'prop', label = 'Target a prop on foot (works on the car parked in the area)' },
+            { value = 'prop', label = 'Target a prop from inside the vehicle' },
             { value = 'area', label = 'Target the area, no prop (from inside the vehicle or on foot)' },
         } },
         { type = 'select', label = 'Prop (prop shops only)', default = isPreset and propModel or PROPS[1].value, options = PROPS },     -- 4
@@ -230,8 +230,8 @@ function openShop(key)
                     openShop(key)
                 end)
             end },
-        { title = isProp and 'Move the parking area here' or 'Move here',
-            description = isProp and 'Where the car parks: the shop works on the nearest car in this area'
+        { title = 'Move here',
+            description = isProp and 'Move the bay centre (map blip) to where you are; the prop stays put'
                 or 'Put this shop where you are standing',
             icon = 'location-crosshairs', iconColor = '#F0A93B',
             onSelect = function() saveWith(function(raw) raw.coords = here() end) end },

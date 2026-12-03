@@ -1,8 +1,8 @@
 -- Shops and car washes on the map. The list comes from the server (config.lua defaults plus what the creator
 -- saved) and is rebuilt live whenever it changes. Each shop uses ONE of three ways:
 --   zone: drive in and press E (works on the vehicle you're driving)
---   prop: a prop (tool chest, bucket...) you target on foot; it works on the nearest vehicle parked in the area.
---         Uses ox_target when it runs, otherwise [E] next to the prop.
+--   prop: a prop (tool chest, bucket...) you target from inside the vehicle; works on the vehicle you're driving.
+--         Uses ox_target when it runs, otherwise [E] when you drive up to the prop.
 --   area: no prop, you target the bay area itself, from inside the vehicle or on foot (ox_target; without it [E])
 local RES = GetCurrentResourceName()
 
@@ -36,8 +36,8 @@ local function actionLabel(shop)
     return (shop.mode == 'carwash' and 'Wash vehicle · ' or 'Mechanic · ') .. shop.label
 end
 
---- Prop shops: work on the car parked in the area
-local function useProp(key, shop)
+--- On foot in an area shop: work on the car parked in the area
+local function useParked(key, shop)
     local v = Mechanic.vehicleAt(shop)
     if not v then
         return UI.notify({ type = 'error', title = 'Blaze Mechanic', description = 'Park a vehicle in the shop area first.' })
@@ -51,7 +51,7 @@ end
 --- Area shops: the vehicle you're driving, or the nearest one parked in the area when you're on foot
 function useArea(key, shop)
     if Mechanic.drivenVehicle() then return Mechanic.open(key) end
-    useProp(key, shop)
+    useParked(key, shop)
 end
 
 local function spawnProp(key, shop)
@@ -70,30 +70,32 @@ local function spawnProp(key, shop)
     SetModelAsNoLongerNeeded(model)
     props[key] = obj
 
+    -- targeted from inside the vehicle only; works on the vehicle you're driving
+    local range = math.max(shop.radius or 6.0, Config.VehicleRange or 15.0)
     if useTarget() then
         exports.ox_target:addLocalEntity(obj, {
             {
-                name = 'blaze_mechanic_' .. key, label = actionLabel(shop), distance = 2.5,
+                name = 'blaze_mechanic_' .. key, label = actionLabel(shop), distance = range,
                 icon = shop.mode == 'carwash' and 'fas fa-soap' or 'fas fa-wrench',
-                canInteract = function() return not Mechanic.busy() and not cache.vehicle end,
-                onSelect = function() useProp(key, shop) end,
+                canInteract = function() return not Mechanic.busy() and Mechanic.drivenVehicle() ~= nil end,
+                onSelect = function() Mechanic.open(key) end,
             },
         })
     else
-        -- no ox_target: [E] when you stand next to the prop
+        -- no ox_target: [E] while you drive up to the prop
         local text = '[E] ' .. actionLabel(shop)
         points[key .. ':prop'] = lib.points.new({
-            coords = vec3(c.x, c.y, c.z), distance = 2.0,
+            coords = vec3(c.x, c.y, c.z), distance = range,
             onExit = function() if prompt == text then setPrompt(nil) end end,
             nearby = function()
-                if Mechanic.busy() or IsNuiFocused() or cache.vehicle then
+                if Mechanic.busy() or IsNuiFocused() or not Mechanic.drivenVehicle() then
                     if prompt == text then setPrompt(nil) end
                     return
                 end
                 setPrompt(text, shop.mode == 'carwash' and 'soap' or 'wrench')
                 if IsControlJustReleased(0, Config.InteractKey or 38) then
                     setPrompt(nil)
-                    useProp(key, shop)
+                    Mechanic.open(key)
                 end
             end,
         })
