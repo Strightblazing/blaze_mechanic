@@ -26,7 +26,7 @@ local function here()
     return { x = math.floor(c.x * 100 + 0.5) / 100, y = math.floor(c.y * 100 + 0.5) / 100, z = math.floor((c.z - 0.9) * 100 + 0.5) / 100 }
 end
 
-local function typeName(shop) return shop.mode == 'carwash' and 'Car wash' or 'Mechanic shop' end
+local function typeName(shop) return shop.mode == 'carwash' and 'Car wash' or 'Service bay' end
 
 local function whoText(shop)
     if not shop.jobs then return 'Anyone' end
@@ -84,7 +84,7 @@ local function details(shop, isNew)
     local values = UI.input(isNew and 'New ' .. typeName(shop):lower() or ('Edit ' .. shop.label), {
         { type = 'input', label = 'Name', default = shop.label, required = true, max = 60 },                       -- 1
         { type = 'select', label = 'Type', default = shop.mode or 'menu', required = true, options = {              -- 2
-            { value = 'menu', label = 'Mechanic shop (opens the menu)' },
+            { value = 'menu', label = 'Service bay (menu: car wash, customize, repair)' },
             { value = 'carwash', label = 'Car wash (washes right away)' },
         } },
         { type = 'select', label = 'How you use it', default = shop.interact or 'zone', required = true, options = { -- 3
@@ -144,10 +144,18 @@ end
 
 local function create(mode)
     CreateThread(function()
+        local start = Config.Builder.newShop or {}
+        local jobs
+        if type(start.jobs) == 'table' then
+            jobs = {}
+            for name, grade in pairs(start.jobs) do jobs[name] = grade end
+        end
         local draft = {
-            label = mode == 'carwash' and 'Car Wash' or 'Mechanic', mode = mode, coords = here(), radius = 6.0,
+            label = mode == 'carwash' and 'Car Wash' or 'Service Bay', mode = mode, coords = here(), radius = 6.0,
             options = { customize = mode ~= 'carwash', repair = mode ~= 'carwash', clean = true },
-            blip = { sprite = mode == 'carwash' and 100 or 72, color = mode == 'carwash' and 3 or 47, scale = 0.7 },
+            blip = { sprite = mode == 'carwash' and 100 or 446, color = mode == 'carwash' and 3 or 3, scale = 0.7 },
+            -- first responders by default (Config.Builder.newShop)
+            jobs = jobs, onDuty = start.onDuty == true, emergencyOnly = start.emergencyOnly == true, free = start.free == true,
         }
         local raw = details(draft, true)
         if not raw then return openList() end
@@ -260,7 +268,7 @@ function openList(registerOnly)
     table.sort(list, function(a, b) return a.dist < b.dist end)
 
     local options = {
-        { title = 'New mechanic shop here', description = 'Opens the menu: customize, repair, car wash', icon = 'plus',
+        { title = 'New service bay here', description = 'Car wash, customize, repair · first responders, emergency vehicles', icon = 'plus',
             iconColor = '#3DDC84', onSelect = function() create('menu') end },
         { title = 'New car wash here', description = 'Press E and it washes right away', icon = 'soap',
             iconColor = '#2DD4BF', onSelect = function() create('carwash') end },
@@ -280,6 +288,7 @@ function openList(registerOnly)
             onSelect = function() openShop(item.key) end,
         }
     end
+    if #(Config.Locations or {}) > 0 then -- only when config.lua has shops of its own
     options[#options + 1] = { title = 'Restore default shops', description = 'Put back the shops from config.lua the way the config has them',
         icon = 'rotate-left', iconColor = '#8F99A5', onSelect = function()
             CreateThread(function()
@@ -292,8 +301,9 @@ function openList(registerOnly)
                 openList()
             end)
         end }
+    end
 
-    local menu = { id = 'bm:builder', title = 'Shop Creator', options = options }
+    local menu = { id = 'bm:builder', title = 'Service Bay Creator', options = options }
     if registerOnly then return UI.registerMenu(menu) end
     UI.context(menu)
 end

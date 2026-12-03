@@ -16,26 +16,35 @@ Config.Logs = {
     events = { repair = true, clean = true, customize = true, denied = true, builder = true },
 }
 
--- Who may use the menu. jobs = { jobName = minGrade } (false = anyone). Players with the ACE below always can.
+-- Blaze Mechanic is a service bay for first responders: drive an emergency vehicle up to a bay you built with
+-- /mechanicbuilder and wash it, customize it, or repair it. It does not replace Qbox Customs.
+
+-- Admins (this ACE) can use every bay, /mechanicadmin and /mechanicbuilder:
 --   add_ace group.admin blaze_mechanic.admin allow
 Config.AdminAce = 'blaze_mechanic.admin'
 
--- /mechanic opens the menu anywhere (for the jobs listed, or anyone when jobs = false)
+-- The first-responder jobs (job = minimum grade). New bays made in the creator start with these, on duty,
+-- emergency vehicles only and free; change any of that per bay in the creator.
+Config.FirstResponders = { police = 0, bcso = 0, sasp = 0, ambulance = 0, firefighter = 0 }
+
+-- /mechanic opens the menu anywhere, no bay needed (off by default: first responders use the bays)
 Config.Command = {
-    enabled = true,
+    enabled = false,
     name = 'mechanic',
-    jobs = { mechanic = 0 },
+    jobs = Config.FirstResponders,
     onDuty = true,        -- the job must be on duty
     free = false,         -- true: nothing costs money from the command
     options = { customize = true, repair = true, clean = true },
 }
 
--- /mechanicbuilder: the in-game shop creator (admins, the ACE above). Make mechanic shops and car washes where
--- you stand, choose what each offers, who can use it and its price, move or delete them. Saved in the database
+-- /mechanicbuilder: the in-game creator (admins, the ACE above). Build a bay where you stand, choose what it
+-- offers, who can use it and its price, move or delete it. Saved in the database
 -- (table blaze_mechanic_shops, made automatically) and live for everyone, no restart.
 Config.Builder = {
     enabled = true,
     command = 'mechanicbuilder',
+    -- what a new bay starts with (all can be changed per bay)
+    newShop = { jobs = Config.FirstResponders, onDuty = true, emergencyOnly = true, free = true },
 }
 
 -- /mechanicadmin: admins (the ACE above) open everything anywhere, free. Works even when /mechanic is off.
@@ -78,62 +87,12 @@ Config.UseVehicleDeformation = true
 -- Save changes to owned vehicles (player_vehicles.mods through qbx_vehicles) so they stay after the garage
 Config.SaveToGarage = true
 
--- Default shops (the creator, /mechanicbuilder, can edit or delete these and add more). Drive in, press E.
--- Each one can set: mode ('menu' = mechanic shop, 'carwash' = washes right away), jobs (false = anyone, or { mechanic = 0 }), onDuty, free, priceMultiplier, options, blip (false = none)
+-- Shops you placed by hand (most servers just use the creator, /mechanicbuilder, and leave this empty).
+-- Nothing ships pre-placed, so Blaze Mechanic never sits on top of Qbox Customs. Each one can set:
+--   label, coords = vec3(...), radius, blip = { sprite, color, scale } (false = hidden from the map)
+--   mode = 'menu' (wash, customize, repair) or 'carwash' (washes right away), options = { customize, repair, clean }
+--   jobs = Config.FirstResponders (or { police = 0 }, false = anyone), onDuty, emergencyOnly, free, priceMultiplier
 --   interact = 'prop' + prop = { model = 'prop_toolchest_05', coords = vec3(...), heading = 0.0 }: target the prop on foot,
 --   it works on the nearest car parked within radius of coords (default: drive in and press E)
---   emergencyOnly = true: only emergency-class vehicles (police, EMS, fire)
 Config.InteractKey = 38 -- E
-Config.Locations = {
-    {
-        label = 'Los Santos Customs',
-        coords = vec3(-337.39, -136.92, 39.01),
-        radius = 6.0,
-        jobs = false,
-        priceMultiplier = 1.0,
-        options = { customize = true, repair = true, clean = true },
-        blip = { sprite = 72, color = 47, scale = 0.7 },
-    },
-    {
-        label = 'Los Santos Customs Airport',
-        coords = vec3(-1155.04, -2007.18, 13.18),
-        radius = 6.0,
-        jobs = false,
-        options = { customize = true, repair = true, clean = true },
-        blip = { sprite = 72, color = 47, scale = 0.7 },
-    },
-    {
-        label = 'Los Santos Customs La Mesa',
-        coords = vec3(731.81, -1088.82, 22.17),
-        radius = 6.0,
-        jobs = false,
-        options = { customize = true, repair = true, clean = true },
-        blip = { sprite = 72, color = 47, scale = 0.7 },
-    },
-    {
-        label = "Benny's Original Motorworks",
-        coords = vec3(-211.55, -1324.55, 30.89),
-        radius = 6.0,
-        jobs = { mechanic = 0 }, -- mechanics only, no charge
-        onDuty = true,
-        free = true,
-        options = { customize = true, repair = true, clean = true },
-        blip = { sprite = 446, color = 5, scale = 0.7 },
-    },
-    {
-        label = 'Sandy Shores Repair',
-        coords = vec3(1175.0, 2640.0, 37.75),
-        radius = 6.0,
-        jobs = false,
-        options = { customize = false, repair = true, clean = true },
-        blip = { sprite = 402, color = 47, scale = 0.6 },
-    },
-    {
-        label = 'Paleto Bay Repair',
-        coords = vec3(110.8, 6626.46, 31.79),
-        radius = 6.0,
-        jobs = false,
-        options = { customize = false, repair = true, clean = true },
-        blip = { sprite = 402, color = 47, scale = 0.6 },
-    },
-}
+Config.Locations = {}

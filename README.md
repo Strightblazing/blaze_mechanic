@@ -1,8 +1,10 @@
 # Blaze Mechanic
 
-A simple mechanic menu for Qbox by Blaze Scriptworks. Free and open source (GPL-3.0).
+A small service bay for **first responders** on Qbox, by Blaze Scriptworks. Free and open source (GPL-3.0).
 
-Open it at a mechanic shop (drive in, press **E**) or with **/mechanic** (admins: **/mechanicadmin**, anywhere, free):
+Police, EMS and fire drive an emergency vehicle up to a bay, press **E**, and can **wash** it, **customize** it and **repair** it. That's all it does: it's its own resource and does not replace Qbox Customs (no shops are pre-placed; you build the bays in game with **/mechanicbuilder**). Admins can also open it anywhere with **/mechanicadmin**.
+
+What a bay offers:
 
 - **Customize**: modify any vehicle. Every change shows on the car right away, and you keep it (and pay) or discard it when you're done.
   - **Camera**: the camera shows the car while you customize. Pick **Move camera** at the top of any menu to look around: drag to turn, scroll to zoom, Space opens the doors, V for the inside view, Enter (or Backspace/ESC) goes back to the menu. The camera stays where you left it.
@@ -26,17 +28,17 @@ Any shop can be locked to **emergency vehicles only** (police, EMS and fire vehi
 
 Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, through qbx_vehicles).
 
-## Shop creator
+## Building bays
 
-**/mechanicbuilder** (admins) makes and edits shops in game. Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
+**/mechanicbuilder** (admins) builds and edits bays in game. A new bay starts as: first-responder jobs (`Config.FirstResponders`), on duty, emergency vehicles only, free. Change any of that per bay. Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
 
-- **New mechanic shop here** / **New car wash here**: made where you stand
+- **New service bay here** / **New car wash here**: made where you stand
 - **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, or target a prop on foot) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, free or a price multiplier, map icon and colour
 - **Move here** (for prop shops: the parking area), **Place prop here**, **Teleport there**, **Delete**
 - **Show areas**: draws each shop's area on the ground so you can see where E works
 - **Restore default shops**: puts the shops from `config.lua` back the way the config has them
 
-The shops in `config.lua` (`Config.Locations`) are the defaults; the creator can edit or delete them too.
+Shops can also be written in `config.lua` (`Config.Locations`, empty by default); the creator can edit or delete those too.
 
 ## Requirements
 
@@ -49,18 +51,20 @@ The shops in `config.lua` (`Config.Locations`) are the defaults; the creator can
 ## Install
 
 1. Put `blaze_mechanic` in your resources and add `ensure blaze_mechanic` after ox_lib, oxmysql and qbx_core.
-2. Edit `config.lua`: prices, the commands and the default shops. Make more shops in game with `/mechanicbuilder`.
-3. Give admins access: `add_ace group.admin blaze_mechanic.admin allow`. They can use /mechanic and every location, `/mechanicadmin` opens everything anywhere for free, and `/mechanicbuilder` opens the shop creator.
+2. Check `Config.FirstResponders` in `config.lua` matches your police, EMS and fire job names (default: police, bcso, sasp, ambulance, firefighter).
+3. Give admins access in `server.cfg`: `add_ace group.admin blaze_mechanic.admin allow`.
+4. In game, go where the bay should be and run `/mechanicbuilder` → **New service bay here**. Done: on-duty first responders can drive up in an emergency vehicle and press **E**.
 
 ## Config
 
 | Setting | What it does |
 | --- | --- |
 | `Config.Lation` | `'auto'` (Lation when it runs), `true`, or `false` (always ox_lib) |
-| `Config.Command` | `/mechanic` on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
+| `Config.FirstResponders` | The police, EMS and fire jobs; new bays start with these |
+| `Config.Command` | `/mechanic` (off by default: opens anywhere without a bay) on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
 | `Config.AdminCommand` | `/mechanicadmin`: admins open every option anywhere, free (even when /mechanic is off) |
-| `Config.Builder` | `/mechanicbuilder` shop creator on or off, and its command name |
-| `Config.Locations` | Default shops: label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'` or `'prop'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
+| `Config.Builder` | `/mechanicbuilder` on or off, its command name, and what a new bay starts with (`newShop`) |
+| `Config.Locations` | Shops written by hand (empty by default): label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'` or `'prop'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.CarWashSpray` | Water spray on the car while it's washed |
 | `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
