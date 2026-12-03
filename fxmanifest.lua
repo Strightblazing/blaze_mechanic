@@ -5,7 +5,7 @@ game 'gta5'
 
 name 'blaze_mechanic'
 author 'Blaze Scriptworks'
-version '1.0.7'
+version '1.0.8'
 repository 'Strightblazing/blaze_mechanic'
 license 'GPL-3.0-or-later'
 description 'Simple mechanic menu for Qbox: customize any vehicle, repair and clean it. ox_lib menus, Lation UI when it runs.'

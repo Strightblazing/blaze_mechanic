@@ -42,6 +42,16 @@ function Hud.set(visible, reason)
     if show == shown then return end
     shown = show
     apply(show)
+    if not show and H.hideGameHud ~= false then
+        -- hide the game's own HUD every frame too. Luxart Vehicle Control (LVC) and other HUDs that follow
+        -- the game's HUD hide themselves while it's hidden, and come back on their own afterwards.
+        CreateThread(function()
+            while not shown do
+                HideHudAndRadarThisFrame()
+                Wait(0)
+            end
+        end)
+    end
 end
 
 AddEventHandler('onResourceStop', function(name)

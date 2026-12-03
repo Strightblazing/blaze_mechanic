@@ -80,6 +80,7 @@ Config.Hud = {
     enabled = true,
     hideWhileCustomizing = true,
     hideWhileWorking = true,  -- also during a car wash or repair (false = keep the HUD up then)
+    hideGameHud = true,       -- also hide the game's own HUD, which hides Luxart Vehicle Control (LVC) and similar HUDs
     toggle = nil,
     shareWithBossMenu = true,
     resource = 'element_hud',
