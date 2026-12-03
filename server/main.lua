@@ -40,7 +40,7 @@ local function context(src, where)
     local ped = GetPlayerPed(src)
     local pos = GetEntityCoords(ped)
     local nearProp = loc.prop and #(pos - loc.prop.coords) < 6.0
-    if not nearProp and #(pos - loc.coords) > (loc.radius or 6.0) + 10.0 then
+    if not nearProp and #(pos - loc.coords) > math.max(loc.radius or 6.0, Config.VehicleRange or 15.0) + 10.0 then
         return nil, 'You are too far from ' .. loc.label .. '.'
     end
     if not admin and not hasJob(src, loc.jobs, loc.onDuty) then

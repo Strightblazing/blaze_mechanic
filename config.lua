@@ -112,4 +112,7 @@ Config.SaveToGarage = true
 --   interact = 'prop' + prop = { model = 'prop_toolchest_05', coords = vec3(...), heading = 0.0 }: target the prop on foot,
 --   it works on the nearest car parked within radius of coords (default: drive in and press E)
 Config.InteractKey = 38 -- E
+-- How far from a bay's centre the [E] prompt shows while you're driving (metres). A bay's own radius wins if it's bigger.
+-- Big on purpose: fire trucks and ambulances are long, so you don't have to park dead centre.
+Config.VehicleRange = 15.0
 Config.Locations = {}

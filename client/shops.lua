@@ -133,7 +133,7 @@ local function build(shops)
             local text = ('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label)
             points[key] = lib.points.new({
                 coords = coords,
-                distance = shop.radius or 6.0,
+                distance = math.max(shop.radius or 6.0, Config.VehicleRange or 15.0),
                 onExit = function() if prompt == text then setPrompt(nil) end end,
                 nearby = function()
                     local v = Mechanic.drivenVehicle()

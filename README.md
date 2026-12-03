@@ -64,6 +64,7 @@ Shops can also be written in `config.lua` (`Config.Locations`, empty by default)
 | `Config.Command` | `/mechanic` (off by default: opens anywhere without a bay) on or off, its name, which jobs (`false` = anyone), on-duty only, free or paid, which options |
 | `Config.AdminCommand` | `/mechanicadmin`: admins open every option anywhere, free (even when /mechanic is off) |
 | `Config.Builder` | `/mechanicbuilder` on or off, its command name, and what a new bay starts with (`newShop`) |
+| `Config.VehicleRange` | How far from a bay the [E] prompt shows while you drive (default 15 m, so long trucks don't have to park dead centre). A bay's own radius wins if it's bigger |
 | `Config.Locations` | Shops written by hand (empty by default): label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'` or `'prop'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.CarWashSpray` | Water spray on the car while it's washed |
 | `Config.Prices` | Fees when a bay has no fees of its own: repair, car wash (`clean`), and customizing per changed item by category. Each bay can be **Free** or set its own fees in the creator |
