@@ -75,6 +75,78 @@ local function propSpot()
         (GetEntityHeading(cache.ped) + 180.0) % 360
 end
 
+local function round2(n) return math.floor(n * 100 + 0.5) / 100 end
+
+--- 3D ghost placement: a see-through copy of the prop (or a ghost circle of the bay area) follows where you aim.
+--- Scroll = rotate (Shift = faster) · Left click / Enter = place · Right click / Backspace = cancel.
+---@param opts { model?: string, radius?: number, heading?: number, color?: integer[] }
+---@return table|nil coords { x, y, z }, number heading  (nil when cancelled)
+local function place(opts)
+    local raycast = lib.raycast.fromCamera or lib.raycast.cam
+    local heading = opts.heading or ((GetEntityHeading(cache.ped) + 180.0) % 360)
+    local ghost
+    if opts.model then
+        local model = joaat(opts.model)
+        if IsModelInCdimage(model) then
+            lib.requestModel(model, 5000)
+            local c = GetEntityCoords(cache.ped)
+            ghost = CreateObject(model, c.x, c.y, c.z - 5.0, false, false, false)
+            SetEntityAlpha(ghost, 160, false)
+            SetEntityCollision(ghost, false, false)
+            FreezeEntityPosition(ghost, true)
+            SetEntityInvincible(ghost, true)
+            SetModelAsNoLongerNeeded(model)
+        end
+    end
+    local col = opts.color or { 90, 169, 255 }
+    local r = (opts.radius or 0) * 2.0
+    UI.textUI('[Scroll] Rotate · [Shift] Faster · [Left click / Enter] Place · [Right click / Backspace] Cancel', { icon = 'cube' })
+
+    local pos, result
+    local placing = true
+    -- the raycast waits a frame inside, so it runs on its own thread; the loop below runs every frame
+    CreateThread(function()
+        while placing do
+            local hit, _, coords = raycast(1 | 16, 4, 25.0) -- the ghost has no collision, so it's never hit
+            if hit and coords then pos = coords end
+        end
+    end)
+    while true do
+        -- keep the mouse buttons and wheel for placing (no shooting, no weapon wheel)
+        for _, ctrl in ipairs({ 14, 15, 16, 17, 24, 25, 37, 140, 141, 142, 257, 263 }) do DisableControlAction(0, ctrl, true) end
+
+        if pos then
+            if ghost then
+                SetEntityCoords(ghost, pos.x, pos.y, pos.z, false, false, false, false)
+                SetEntityHeading(ghost, heading)
+                PlaceObjectOnGroundProperly(ghost) -- same as the real prop, so what you see is what you get
+            else
+                -- a ghost of the bay area, with an arrow for the facing
+                DrawMarker(1, pos.x, pos.y, pos.z - 0.2, 0, 0, 0, 0, 0, 0, r, r, 1.0, col[1], col[2], col[3], 70, false, false, 2, false, nil, nil, false)
+                DrawMarker(2, pos.x, pos.y, pos.z + 1.5, 0, 0, 0, 0, 180.0, 0, 0.6, 0.6, 0.6, col[1], col[2], col[3], 180, true, true, 2, false, nil, nil, false)
+            end
+        end
+
+        local step = IsControlPressed(0, 21) and 15.0 or 5.0 -- Shift = faster
+        if IsDisabledControlJustPressed(0, 14) then heading = (heading - step) % 360 end -- wheel down
+        if IsDisabledControlJustPressed(0, 15) then heading = (heading + step) % 360 end -- wheel up
+
+        if pos and (IsDisabledControlJustPressed(0, 24) or IsControlJustPressed(0, 191)) then
+            local at = ghost and GetEntityCoords(ghost) or pos
+            result = { x = round2(at.x), y = round2(at.y), z = round2(at.z) }
+            break
+        end
+        if IsDisabledControlJustPressed(0, 25) or IsControlJustPressed(0, 177) then break end
+        Wait(0)
+    end
+
+    placing = false
+    UI.textUI(false)
+    if ghost and DoesEntityExist(ghost) then DeleteEntity(ghost) end
+    if not result then notify('Placement cancelled.') return nil end
+    return result, round2(heading)
+end
+
 --- The details form. Returns the edited raw shop, or nil when cancelled.
 local function details(shop, isNew)
     local jobsDefault = {}
@@ -136,9 +208,15 @@ local function details(shop, isNew)
     local custom = type(values[5]) == 'string' and values[5]:gsub('%s', '') or ''
     local newProp
     if values[3] == 'prop' then
+        local model = custom ~= '' and custom or values[4]
         local spot, heading = prop.coords, prop.heading
-        if not spot then spot, heading = propSpot() end
-        newProp = { model = custom ~= '' and custom or values[4], coords = spot, heading = heading or 0.0 }
+        if not spot or model ~= prop.model then
+            -- new prop (or a different one): place it with the 3D ghost preview
+            notify('Aim where the prop goes and place it.')
+            local at, h = place({ model = model, heading = heading })
+            if at then spot, heading = at, h elseif not spot then spot, heading = propSpot() end
+        end
+        newProp = { model = model, coords = spot, heading = heading or 0.0 }
     end
     return {
         label = values[1], mode = values[2], interact = values[3], prop = newProp, options = options,
@@ -212,7 +290,7 @@ function openShop(key)
             local raw = {}
             for k, v in pairs(shop) do raw[k] = v end
             raw.blip = shop.blip or false
-            change(raw)
+            if change(raw) == false then return openShop(key) end -- cancelled
             save(key, raw)
             openShop(key)
         end)
@@ -230,18 +308,31 @@ function openShop(key)
                     openShop(key)
                 end)
             end },
-        { title = 'Move here',
-            description = isProp and 'Move the bay centre (map blip) to where you are; the prop stays put'
-                or 'Put this shop where you are standing',
+        { title = 'Move (3D preview)',
+            description = isProp and 'Aim where the bay centre (map blip) goes; the prop stays put'
+                or 'A ghost of the bay area follows where you aim. Scroll rotates, left click places',
             icon = 'location-crosshairs', iconColor = '#F0A93B',
+            onSelect = function()
+                saveWith(function(raw)
+                    -- the circle shows how far the E prompt / area target reaches
+                    local reach = isProp and 1.0 or math.max(shop.radius or 6.0, Config.VehicleRange or 15.0)
+                    local at = place({ radius = reach, color = shop.mode == 'carwash' and { 45, 212, 191 } or { 240, 169, 59 } })
+                    if not at then return false end
+                    raw.coords = at
+                end)
+            end },
+        { title = 'Move here', description = 'Put this shop exactly where you are standing',
+            icon = 'street-view', iconColor = '#8F99A5',
             onSelect = function() saveWith(function(raw) raw.coords = here() end) end },
     }
     if isProp then
-        options[#options + 1] = { title = 'Place prop here', description = 'Puts the prop a step in front of you, facing you',
+        options[#options + 1] = { title = 'Place prop (3D preview)',
+            description = 'A ghost of the prop follows where you aim. Scroll rotates, left click places',
             icon = 'cube', iconColor = '#A78BFA', onSelect = function()
                 saveWith(function(raw)
-                    local spot, heading = propSpot()
-                    raw.prop = { model = shop.prop.model, coords = spot, heading = heading }
+                    local at, heading = place({ model = shop.prop.model, heading = shop.prop.heading })
+                    if not at then return false end
+                    raw.prop = { model = shop.prop.model, coords = at, heading = heading }
                 end)
             end }
     end

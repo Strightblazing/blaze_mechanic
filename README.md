@@ -34,7 +34,8 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 
 - **New service bay here** / **New car wash here**: made where you stand
 - **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, target a prop, or target the area) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, **Free** or this bay's own fees (car wash fee, repair fee, customize fee per change), map icon and colour
-- **Move here**, **Place prop here**, **Teleport there**, **Delete**
+- **Move (3D preview)**, **Move here**, **Place prop (3D preview)**, **Teleport there**, **Delete**
+- **3D preview**: a see-through ghost of the prop (or a ghost circle showing how far the bay reaches) follows where you aim. **Scroll** rotates (hold **Shift** for bigger steps), **left click or Enter** places it, **right click or Backspace** cancels. Picking a new prop in Edit details opens the preview too.
 - **Show areas**: draws each shop's area on the ground so you can see where E works
 - **Restore default shops**: puts the shops from `config.lua` back the way the config has them
 
