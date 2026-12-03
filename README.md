@@ -22,7 +22,7 @@ What a bay offers:
 
 **Car washes** are their own kind of shop: drive in, press **E** and it washes right away, no menu.
 
-A shop can also use a **prop** instead of the drive-in E: park in the shop area, get out and target the prop (tool chest, workbench, bucket...). It works on the nearest car parked in the area; Customize puts you in the driver seat. With ox_target off, press **E** next to the prop. Turn off **Show on the map** to keep a shop hidden.
+A shop can also use a **prop** instead of the drive-in E: park in the shop area, get out and target the prop (tool chest, workbench, bucket...), or just press **E** while you're still driving in the area. Targeting works on the nearest car parked in the area; Customize puts you in the driver seat. With ox_target off, press **E** next to the prop. Turn off **Show on the map** to keep a shop hidden.
 
 Any shop can be locked to **emergency vehicles only** (police, EMS and fire vehicles).
 

@@ -2,7 +2,8 @@
 -- saved) and is rebuilt live whenever it changes. Two ways to use a shop:
 --   zone: drive in and press E (works on the vehicle you're driving)
 --   prop: a prop (tool chest, bucket...) you target on foot; it works on the nearest vehicle parked in the area.
---         Uses ox_target when it runs, otherwise [E] next to the prop.
+--         Uses ox_target when it runs, otherwise [E] next to the prop. Driving into the area also shows the
+--         [E] prompt, so you can use it from inside the vehicle.
 local RES = GetCurrentResourceName()
 
 ShopList = {}
@@ -72,15 +73,16 @@ local function spawnProp(key, shop)
         })
     else
         -- no ox_target: [E] when you stand next to the prop
+        local text = '[E] ' .. actionLabel(shop)
         points[key .. ':prop'] = lib.points.new({
             coords = vec3(c.x, c.y, c.z), distance = 2.0,
-            onExit = function() if prompt then setPrompt(nil) end end,
+            onExit = function() if prompt == text then setPrompt(nil) end end,
             nearby = function()
                 if Mechanic.busy() or IsNuiFocused() or cache.vehicle then
-                    if prompt then setPrompt(nil) end
+                    if prompt == text then setPrompt(nil) end
                     return
                 end
-                setPrompt('[E] ' .. actionLabel(shop), shop.mode == 'carwash' and 'soap' or 'wrench')
+                setPrompt(text, shop.mode == 'carwash' and 'soap' or 'wrench')
                 if IsControlJustReleased(0, Config.InteractKey or 38) then
                     setPrompt(nil)
                     useProp(key, shop)
@@ -123,19 +125,24 @@ local function build(shops)
                     if points[key .. ':prop'] then points[key .. ':prop']:remove() points[key .. ':prop'] = nil end
                 end,
             })
-        else
+        end
+
+        -- every bay (prop bays too): drive in and press E without getting out
+        do
             local carwash = shop.mode == 'carwash'
+            local text = ('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label)
             points[key] = lib.points.new({
                 coords = coords,
                 distance = shop.radius or 6.0,
-                onExit = function() if prompt then setPrompt(nil) end end,
+                onExit = function() if prompt == text then setPrompt(nil) end end,
                 nearby = function()
                     local v = Mechanic.drivenVehicle()
                     if Mechanic.busy() or IsNuiFocused() or not v or (shop.emergencyOnly and not Mechanic.isEmergency(v)) then
-                        if prompt then setPrompt(nil) end
+                        -- only clear our own prompt (the on-foot prop prompt may be showing)
+                        if prompt == text then setPrompt(nil) end
                         return
                     end
-                    setPrompt(('[E] %s%s'):format(carwash and 'Wash vehicle · ' or '', shop.label), carwash and 'soap' or 'wrench')
+                    setPrompt(text, carwash and 'soap' or 'wrench')
                     if IsControlJustReleased(0, Config.InteractKey or 38) then
                         setPrompt(nil)
                         Mechanic.open(key)
