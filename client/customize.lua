@@ -10,7 +10,7 @@ local function money(n) return ('$%s'):format(tostring(math.floor(n)):reverse():
 
 local function priceOf(cat)
     if not S or S.ctx.free then return 0 end
-    return math.floor(((Config.Prices.mods or {})[cat] or 0) * (S.ctx.multiplier or 1) + 0.5)
+    return Mods.categoryFee(S.ctx, cat)
 end
 
 local function priceTag(cat)
@@ -119,7 +119,7 @@ end
 B['bm:root'] = function(r)
     local v = S.vehicle
     local changed = Mods.changed(S.before, lib.getVehicleProperties(v))
-    local total = S.ctx.free and 0 or Mods.price(changed, S.ctx.multiplier)
+    local total = Mods.customizeFee(S.ctx, changed)
     local summary = #changed == 0 and 'No changes yet'
         or ('%d change%s · %s'):format(#changed, #changed == 1 and '' or 's', total > 0 and money(total) or 'free')
     open('bm:root', 'Customize · ' .. GetDisplayNameFromVehicleModel(GetEntityModel(v)), nil, {
@@ -585,7 +585,7 @@ function Customize.finish(keep)
     local v = S.vehicle
     local after = DoesEntityExist(v) and lib.getVehicleProperties(v) or nil
     local changed = after and Mods.changed(S.before, after) or {}
-    local price = S.ctx.free and 0 or Mods.price(changed, S.ctx.multiplier)
+    local price = Mods.customizeFee(S.ctx, changed)
 
     if #changed == 0 then return close() end
 

@@ -45,6 +45,15 @@ local function offersText(shop)
     return #list > 0 and table.concat(list, ', ') or 'Nothing'
 end
 
+--- "Free" or "Wash $50 · Repair $250 · Customize $100/change"
+local function feeText(shop)
+    if shop.free then return 'Free' end
+    local ctx = { prices = shop.prices, multiplier = shop.priceMultiplier }
+    local custom = shop.prices and shop.prices.customize
+    return ('Wash $%d · Repair $%d · Customize %s'):format(Mods.serviceFee(ctx, 'clean'), Mods.serviceFee(ctx, 'repair'),
+        custom and ('$%d/change'):format(custom) or 'config prices')
+end
+
 local function refreshData()
     data = lib.callback.await(RES .. ':builder:data', false)
     return data
@@ -76,6 +85,7 @@ local function details(shop, isNew)
     if o.repair ~= false then offers[#offers + 1] = 'repair' end
     if o.clean ~= false then offers[#offers + 1] = 'clean' end
     local blip = shop.blip or {}
+    local function fee(kind) return shop.prices and shop.prices[kind] or nil end
     local prop = shop.prop or {}
     local propModel = prop.model or (shop.mode == 'carwash' and 'prop_cs_bucket_s' or 'prop_toolchest_05')
     local isPreset = false
@@ -102,12 +112,16 @@ local function details(shop, isNew)
             options = data.jobs, searchable = true },
         { type = 'checkbox', label = 'Those jobs must be on duty', checked = shop.onDuty == true },                 -- 9
         { type = 'checkbox', label = 'Emergency vehicles only', checked = shop.emergencyOnly == true },             -- 10
-        { type = 'checkbox', label = 'Free (no charge here)', checked = shop.free == true },                        -- 11
-        { type = 'number', label = 'Price multiplier (1 = config prices)', default = shop.priceMultiplier or 1.0,   -- 12
-            min = 0, max = 10, precision = 2 },
-        { type = 'checkbox', label = 'Show on the map', checked = shop.blip ~= nil and shop.blip ~= false },       -- 13
-        { type = 'select', label = 'Map icon', default = blip.sprite or (shop.mode == 'carwash' and 100 or 72), options = BLIP_ICONS }, -- 14
-        { type = 'select', label = 'Map colour', default = blip.color or (shop.mode == 'carwash' and 3 or 47), options = BLIP_COLORS }, -- 15
+        { type = 'checkbox', label = 'Free (they pay nothing here)', checked = shop.free == true },                 -- 11
+        { type = 'number', label = 'Car wash fee ($)', default = fee('clean'), min = 0, max = 1000000,             -- 12
+            placeholder = ('Empty = config ($%d)'):format((Config.Prices or {}).clean or 0) },
+        { type = 'number', label = 'Repair fee ($)', default = fee('repair'), min = 0, max = 1000000,              -- 13
+            placeholder = ('Empty = config ($%d)'):format((Config.Prices or {}).repair or 0) },
+        { type = 'number', label = 'Customize fee per change ($)', default = fee('customize'), min = 0, max = 1000000, -- 14
+            placeholder = 'Empty = config prices per category' },
+        { type = 'checkbox', label = 'Show on the map', checked = shop.blip ~= nil and shop.blip ~= false },       -- 15
+        { type = 'select', label = 'Map icon', default = blip.sprite or (shop.mode == 'carwash' and 100 or 72), options = BLIP_ICONS }, -- 16
+        { type = 'select', label = 'Map colour', default = blip.color or (shop.mode == 'carwash' and 3 or 47), options = BLIP_COLORS }, -- 17
     }, { submitText = 'Save' })
     if not values then return nil end
 
@@ -128,8 +142,9 @@ local function details(shop, isNew)
     return {
         label = values[1], mode = values[2], interact = values[3], prop = newProp, options = options,
         radius = tonumber(values[7]) or 6.0, jobs = jobs, onDuty = values[9] == true, emergencyOnly = values[10] == true,
-        free = values[11] == true, priceMultiplier = tonumber(values[12]) or 1.0,
-        blip = values[13] == true and { sprite = tonumber(values[14]) or 72, color = tonumber(values[15]) or 47, scale = blip.scale or 0.7 } or false,
+        free = values[11] == true, priceMultiplier = shop.priceMultiplier,
+        prices = { clean = tonumber(values[12]), repair = tonumber(values[13]), customize = tonumber(values[14]) },
+        blip = values[15] == true and { sprite = tonumber(values[16]) or 72, color = tonumber(values[17]) or 47, scale = blip.scale or 0.7 } or false,
         coords = shop.coords,
     }
 end
@@ -205,7 +220,7 @@ function openShop(key)
     local how = isProp and ('Target the %s'):format(shop.prop.model) or 'Drive in + E'
     local options = {
         { title = 'Edit details',
-            description = ('%s · %s · %s · %s%s%s'):format(typeName(shop), how, offersText(shop), whoText(shop),
+            description = ('%s · %s · %s · %s · %s%s%s'):format(typeName(shop), how, offersText(shop), whoText(shop), feeText(shop),
                 shop.emergencyOnly and ' · Emergency vehicles only' or '', shop.blip and '' or ' · Hidden from the map'),
             icon = 'pen-to-square', iconColor = '#5AA9FF', onSelect = function()
                 CreateThread(function()

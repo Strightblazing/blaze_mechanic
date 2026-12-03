@@ -6,10 +6,7 @@ local working = false
 
 local function money(n) return ('$%s'):format(tostring(math.floor(n)):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
 
-local function servicePrice(ctx, kind)
-    if ctx.free then return 0 end
-    return math.floor((Config.Prices[kind] or 0) * (ctx.multiplier or 1) + 0.5)
-end
+local function servicePrice(ctx, kind) return Mods.serviceFee(ctx, kind) end
 
 local function priceText(p) return p > 0 and money(p) or 'Free' end
 

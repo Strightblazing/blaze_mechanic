@@ -60,6 +60,17 @@ function NormalizeShop(raw)
         prop = { model = model, coords = vec(p.coords) or coords, heading = (tonumber(p.heading) or 0.0) % 360 }
     end
 
+    -- this bay's own fees (nil = Config.Prices x priceMultiplier); customize is per change
+    local prices
+    if type(raw.prices) == 'table' then
+        prices = {}
+        for _, k in ipairs({ 'clean', 'repair', 'customize' }) do
+            local n = tonumber(raw.prices[k])
+            if n then prices[k] = clamp(math.floor(n + 0.5), 0, 1000000) end
+        end
+        if next(prices) == nil then prices = nil end
+    end
+
     return {
         label = tostring(raw.label or (mode == 'carwash' and 'Car Wash' or 'Mechanic')):sub(1, 60),
         interact = interact,
@@ -72,6 +83,7 @@ function NormalizeShop(raw)
         onDuty = jobs and raw.onDuty == true or nil,
         free = raw.free == true,
         priceMultiplier = clamp(tonumber(raw.priceMultiplier) or 1.0, 0.0, 10.0),
+        prices = prices,
         options = { customize = o.customize ~= false, repair = o.repair ~= false, clean = o.clean ~= false },
         blip = blip,
     }

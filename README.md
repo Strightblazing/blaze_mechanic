@@ -30,10 +30,10 @@ Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, throu
 
 ## Building bays
 
-**/mechanicbuilder** (admins) builds and edits bays in game. A new bay starts as: first-responder jobs (`Config.FirstResponders`), on duty, emergency vehicles only, free. Change any of that per bay. Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
+**/mechanicbuilder** (admins) builds and edits bays in game. A new bay starts as: first-responder jobs (`Config.FirstResponders`), on duty, emergency vehicles only, free. Change any of that per bay. To charge them, untick **Free** and set the bay's car wash, repair and customize fees (leave a fee empty to use `Config.Prices`). Money comes from their bank, or cash if the bank is short (`Config.Payment`). Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
 
 - **New service bay here** / **New car wash here**: made where you stand
-- **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, or target a prop on foot) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, free or a price multiplier, map icon and colour
+- **Edit details**: name, type (mechanic shop or car wash), how you use it (drive in + E, or target a prop on foot) and which prop, what the menu offers (Customize, Repair, Car Wash), radius, which jobs can use it (empty = anyone) and on duty only, emergency vehicles only, **Free** or this bay's own fees (car wash fee, repair fee, customize fee per change), map icon and colour
 - **Move here** (for prop shops: the parking area), **Place prop here**, **Teleport there**, **Delete**
 - **Show areas**: draws each shop's area on the ground so you can see where E works
 - **Restore default shops**: puts the shops from `config.lua` back the way the config has them
@@ -66,7 +66,7 @@ Shops can also be written in `config.lua` (`Config.Locations`, empty by default)
 | `Config.Builder` | `/mechanicbuilder` on or off, its command name, and what a new bay starts with (`newShop`) |
 | `Config.Locations` | Shops written by hand (empty by default): label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'` or `'prop'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.CarWashSpray` | Water spray on the car while it's washed |
-| `Config.Prices` | Repair, clean, and customizing per changed item by category (0 = free) |
+| `Config.Prices` | Fees when a bay has no fees of its own: repair, car wash (`clean`), and customizing per changed item by category. Each bay can be **Free** or set its own fees in the creator |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
 | `Config.SaveToGarage` | Save changes to owned vehicles |
 | `Config.Camera` | Customize camera on or off, field of view, drag speed, zoom step |

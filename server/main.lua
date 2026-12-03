@@ -18,7 +18,7 @@ local function hasJob(src, jobs, onDuty)
 end
 
 --- What this player may do from 'command', 'admin' or a shop key ('d1', 'c1700000000'). nil + reason when they can't.
----@return table|nil ctx { label, free, multiplier, options }, string? reason
+---@return table|nil ctx { label, free, multiplier, prices, options }, string? reason
 local function context(src, where)
     local admin = isAdmin(src)
     if where == 'admin' then
@@ -49,7 +49,7 @@ local function context(src, where)
     -- a car wash only washes
     local options = loc.mode == 'carwash' and { customize = false, repair = false, clean = true }
         or loc.options or { customize = true, repair = true, clean = true }
-    return { label = loc.label, free = loc.free == true, multiplier = loc.priceMultiplier or 1.0, mode = loc.mode, options = options,
+    return { label = loc.label, free = loc.free == true, multiplier = loc.priceMultiplier or 1.0, prices = loc.prices, mode = loc.mode, options = options,
         emergencyOnly = loc.emergencyOnly, interact = loc.interact, coords = loc.coords, radius = loc.radius }
 end
 
@@ -106,7 +106,7 @@ lib.callback.register(RES .. ':service', function(src, where, kind, netId)
             return false, 'The vehicle isn\'t close enough.'
         end
     end
-    local price = ctx.free and 0 or math.floor((Config.Prices[kind] or 0) * ctx.multiplier + 0.5)
+    local price = Mods.serviceFee(ctx, kind)
     if not pay(src, price, 'blaze-mechanic-' .. kind) then
         return false, ('You need $%d for that.'):format(price)
     end
@@ -128,7 +128,7 @@ lib.callback.register(RES .. ':save', function(src, where, netId, before, after)
 
     local changed = Mods.changed(before, after)
     if #changed == 0 then return true, 0, false end
-    local price = ctx.free and 0 or Mods.price(changed, ctx.multiplier)
+    local price = Mods.customizeFee(ctx, changed)
     if not pay(src, price, 'blaze-mechanic-customize') then
         return false, ('You need $%d for these changes.'):format(price)
     end

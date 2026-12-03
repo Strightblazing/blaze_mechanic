@@ -65,3 +65,39 @@ function Mods.price(keys, multiplier)
     end
     return math.floor(total * (multiplier or 1) + 0.5)
 end
+
+---------------------------------------------------------------------------------------------------
+-- Fees for one place (a bay, /mechanic or /mechanicadmin). ctx comes from the server's access check:
+--   ctx.free = true            nothing costs money
+--   ctx.prices = { clean, repair, customize }   this bay's own fees (customize = per change); a missing one
+--                              falls back to Config.Prices x ctx.multiplier
+---------------------------------------------------------------------------------------------------
+local function round(n) return math.floor(n + 0.5) end
+
+--- Car wash ('clean') or repair fee
+function Mods.serviceFee(ctx, kind)
+    if not ctx or ctx.free then return 0 end
+    local own = ctx.prices and tonumber(ctx.prices[kind])
+    if own then return round(own) end
+    return round(((Config.Prices or {})[kind] or 0) * (ctx.multiplier or 1))
+end
+
+--- One customize change in this category (for the menu labels)
+function Mods.categoryFee(ctx, cat)
+    if not ctx or ctx.free then return 0 end
+    local own = ctx.prices and tonumber(ctx.prices.customize)
+    if own then return round(own) end
+    return round((((Config.Prices or {}).mods or {})[cat] or 0) * (ctx.multiplier or 1))
+end
+
+--- Total for a list of changed properties (Mods.changed)
+function Mods.customizeFee(ctx, keys)
+    if not ctx or ctx.free then return 0 end
+    local own = ctx.prices and tonumber(ctx.prices.customize)
+    if own then
+        local n = 0
+        for _, k in ipairs(keys) do if Mods.category(k) then n += 1 end end
+        return round(own * n)
+    end
+    return Mods.price(keys, ctx.multiplier)
+end
