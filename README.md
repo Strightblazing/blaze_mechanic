@@ -70,9 +70,28 @@ Shops can also be written in `config.lua` (`Config.Locations`, empty by default)
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
 | `Config.SaveToGarage` | Save changes to owned vehicles |
 | `Config.Camera` | Customize camera on or off, field of view, drag speed, zoom step |
+| `Config.Hud` | Hide the HUD while customizing (and optionally during a wash or repair). Plug in your HUD's show/hide: your own `toggle` function, or `resource` + `export` |
 | `Config.Logs` | Logs to ox_lib's logger, Discord and/or the console; turn each event (repair, clean, customize, denied, builder) on or off |
 
 Every check (jobs, distance, price) happens again on the server, so the client can't skip paying.
+
+## HUD
+
+The HUD hides while you customize so it doesn't cover the car, and comes back when you're done. Point `Config.Hud` at your HUD:
+
+```lua
+Config.Hud = {
+    enabled = true,
+    hideWhileCustomizing = true,
+    hideWhileWorking = false, -- also during a car wash or repair
+    -- your own function (true = show, false = hide):
+    toggle = function(visible) exports['my_hud']:toggleHud(visible) end,
+    -- or a HUD export that takes true / false:
+    resource = 'element_hud', export = 'setHudVisible',
+}
+```
+
+With neither set (or the HUD not running), only the minimap is hidden.
 
 ## Logs
 

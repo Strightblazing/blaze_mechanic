@@ -573,6 +573,7 @@ local function close()
     end
     Camera.stop()
     S = nil
+    Hud.set(true, 'customize')
 end
 
 function Customize.active() return S ~= nil end
@@ -627,6 +628,7 @@ function Customize.start(where, ctx, vehicle)
     SetVehicleModKit(vehicle, 0)
     FreezeEntityPosition(vehicle, true)
     Camera.start(vehicle)
+    Hud.set(false, 'customize')
     B['bm:root'](false)
 
     CreateThread(function()

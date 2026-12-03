@@ -69,6 +69,23 @@ Config.Prices = {
     },
 }
 
+-- HUD: hidden while you customize, so it doesn't cover the car. Plug in your own HUD here. HOW (in this order):
+--   toggle   = your own function, called with true (show) / false (hide), for example:
+--              toggle = function(visible) exports['my_hud']:toggleHud(visible) end,
+--              toggle = function(visible) TriggerEvent('my_hud:toggle', visible) end,
+--   Blaze Boss Menu running + shareWithBossMenu: its HideHud export
+--   resource + export = a HUD export called with true / false, e.g. resource = 'element_hud', export = 'setHudVisible'
+--   none of those (or the HUD isn't running): only the minimap is hidden
+Config.Hud = {
+    enabled = true,
+    hideWhileCustomizing = true,
+    hideWhileWorking = false, -- also during a car wash or repair
+    toggle = nil,
+    shareWithBossMenu = true,
+    resource = 'element_hud',
+    export = 'setHudVisible',
+}
+
 -- Customize camera: shows the car while the mod menu is open. 'Move camera' in each menu lets you look around
 -- (drag to turn, scroll to zoom, Space doors, V inside view, Enter back). enabled = false keeps the normal game camera.
 Config.Camera = {
