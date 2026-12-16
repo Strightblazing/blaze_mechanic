@@ -20,6 +20,7 @@ shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
     'shared/mods.lua',
+    'shared/economy.lua', -- prices from Blaze Economy when it's running
     'bridge/ui.lua',
 }
 

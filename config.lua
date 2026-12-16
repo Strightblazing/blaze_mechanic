@@ -56,6 +56,9 @@ Config.AdminCommand = {
 
 -- What things cost. 0 = free. Paid from the account below ('bank' or 'cash'); if bank is short, cash is tried.
 Config.Payment = 'bank'
+-- Blaze Economy (optional): when it's running, these fees follow its mech_* prices (shared/economy.lua lists which).
+-- The prices below are the fallback. false = always use these.
+Config.Economy = true
 Config.Prices = {
     repair = 250,
     clean = 50,

@@ -69,6 +69,7 @@ Shops can also be written in `config.lua` (`Config.Locations`, empty by default)
 | `Config.Locations` | Shops written by hand (empty by default): label, coords, mode (`'menu'` or `'carwash'`), interact (`'zone'`, `'prop'` or `'area'`) and prop, emergencyOnly, radius, jobs, onDuty, free, priceMultiplier, options, blip |
 | `Config.CarWashSpray` | Water spray on the car while it's washed |
 | `Config.Prices` | Fees when a bay has no fees of its own: repair, car wash (`clean`), and customizing per changed item by category. Each bay can be **Free** or set its own fees in the creator |
+| `Config.Economy` | With [Blaze Economy](https://github.com/Strightblazing/blaze_economy) running, `Config.Prices` follows its prices (repair `mech_basic_repair`, wash `mech_wash`, performance `mech_brakes_level`, cosmetic `mech_cosmetic`, paint `mech_respray`, wheels `mech_wheels`, lights `mech_lights`) and updates when new prices are applied. The config prices are the fallback; a bay's own fees and free bays still win. `false` = always use `Config.Prices` |
 | `Config.Payment` | `'bank'` or `'cash'` first (the other account is tried when short) |
 | `Config.SaveToGarage` | Save changes to owned vehicles |
 | `Config.Camera` | Customize camera on or off, field of view, drag speed, zoom step |
