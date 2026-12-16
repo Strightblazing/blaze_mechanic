@@ -37,3 +37,16 @@ end
 
 apply(GlobalState.blazeEconomy)
 AddStateBagChangeHandler('blazeEconomy', 'global', function(_, _, value) apply(value) end)
+
+-- Tell Blaze Economy what Blaze Mechanic charges on its own, so its preview shows "now -> after apply" (server only)
+local function report()
+    if not IsDuplicityVersion() or GetResourceState('blaze_economy') ~= 'started' then return end
+    local own = {}
+    for key, id in pairs(MAP) do if type(id) == 'string' then own[id] = base[key] end end
+    for key, id in pairs(MAP.mods) do own[id] = (base.mods or {})[key] end
+    pcall(function() exports.blaze_economy:ReportPrices(own, 'Blaze Mechanic config') end)
+end
+if IsDuplicityVersion() then
+    CreateThread(function() Wait(2000) report() end)
+    AddEventHandler('onResourceStart', function(res) if res == 'blaze_economy' then SetTimeout(1500, report) end end)
+end
