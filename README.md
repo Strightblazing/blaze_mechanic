@@ -28,6 +28,8 @@ Any shop can be locked to **emergency vehicles only** (police, EMS and fire vehi
 
 Changes to owned vehicles are saved to the garage (`player_vehicles.mods`, through qbx_vehicles).
 
+- **Job garage fleet** (Blaze Garages): take a fleet vehicle out of a job garage and Customize opens on its own a moment later (your own job's fleet vehicles only, free by default: `Config.Fleet`).
+
 ## Building bays
 
 **/mechanicbuilder** (admins) builds and edits bays in game. A new bay starts as: first-responder jobs (`Config.FirstResponders`), on duty, emergency vehicles only, free. Change any of that per bay. To charge them, untick **Free** and set the bay's car wash, repair and customize fees (leave a fee empty to use `Config.Prices`). Money comes from their bank, or cash if the bank is short (`Config.Payment`). Changes are saved in the database (the `blaze_mechanic_shops` table is made automatically) and show up for everyone right away, no restart.
@@ -112,6 +114,7 @@ Each Discord post is titled `Blaze Mechanic · <Event>`.
 
 ```lua
 exports.blaze_mechanic:Open('command') -- or a shop key: 'd1' is the first shop in Config.Locations
+exports.blaze_mechanic:Customize('fleet') -- straight into Customize for the vehicle you drive ('fleet', 'command', 'admin' or a shop key)
 ```
 
 ## Support

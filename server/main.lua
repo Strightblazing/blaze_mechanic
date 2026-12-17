@@ -28,6 +28,19 @@ local function context(src, where)
         return { label = 'Mechanic (Admin)', free = a.free ~= false, multiplier = 1.0,
             options = { customize = true, repair = true, clean = true } }
     end
+    if where == 'fleet' then
+        -- a job garage's fleet vehicle (Blaze Garages marks it 'blazeFleet' with its job): customize it right after
+        -- taking it out, only while driving one of your own job's fleet vehicles
+        local f = Config.Fleet
+        if not f or not f.enabled then return nil, 'Fleet customizing is turned off.' end
+        local veh = GetVehiclePedIsIn(GetPlayerPed(src), false)
+        local info = veh ~= 0 and Entity(veh).state.blazeFleet
+        if not info then return nil, 'That isn\'t a fleet vehicle.' end
+        local player = exports.qbx_core:GetPlayer(src)
+        local job = player and player.PlayerData.job
+        if not admin and (not job or job.name ~= info.job) then return nil, 'That fleet vehicle belongs to another job.' end
+        return { label = 'Fleet Vehicle', free = f.free ~= false, multiplier = 1.0, options = { customize = true, repair = false, clean = false } }
+    end
     if where == 'command' then
         local c = Config.Command
         if not c or not c.enabled then return nil, 'The mechanic command is turned off.' end

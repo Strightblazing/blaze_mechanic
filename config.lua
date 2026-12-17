@@ -47,6 +47,13 @@ Config.Builder = {
     newShop = { jobs = Config.FirstResponders, onDuty = true, emergencyOnly = true, free = true },
 }
 
+-- Job garage fleet vehicles (Blaze Garages): taking one out opens Customize right away. Only for your own job's
+-- fleet vehicles. The changes stay on that vehicle until it's parked or deleted (fleet vehicles aren't owned).
+Config.Fleet = {
+    enabled = true,
+    free = true,          -- false: customizing a fleet vehicle costs like a normal bay
+}
+
 -- /mechanicadmin: admins (the ACE above) open everything anywhere, free. Works even when /mechanic is off.
 Config.AdminCommand = {
     enabled = true,

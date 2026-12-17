@@ -182,6 +182,24 @@ function Mechanic.isEmergency(v) return v and GetVehicleClass(v) == EMERGENCY_CL
 
 exports('Open', Mechanic.open)
 
+--- Straight into Customize for the vehicle you're driving (no main menu). where: 'fleet', 'command', 'admin' or a shop key.
+--- Blaze Garages calls Customize('fleet') a moment after you take a fleet vehicle out of a job garage.
+function Mechanic.customize(where)
+    if working or Customize.active() then return false end
+    local v = drivenVehicle()
+    if not v or not DoesEntityExist(v) then return false end
+    local ctx, reason = lib.callback.await(RES .. ':access', false, where or 'fleet')
+    if not ctx then
+        UI.notify({ type = 'error', title = 'Blaze Mechanic', description = reason or 'You can\'t use this.' })
+        return false
+    end
+    if ctx.options.customize == false then return false end
+    CreateThread(function() customizeFrom(where or 'fleet', ctx, v, false) end)
+    return true
+end
+
+exports('Customize', Mechanic.customize)
+
 function Mechanic.busy() return working or Customize.active() end
 function Mechanic.drivenVehicle() return drivenVehicle() end
 
