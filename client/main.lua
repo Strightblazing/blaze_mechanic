@@ -190,7 +190,8 @@ function Mechanic.customize(where)
     if not v or not DoesEntityExist(v) then return false end
     local ctx, reason = lib.callback.await(RES .. ':access', false, where or 'fleet')
     if not ctx then
-        UI.notify({ type = 'error', title = 'Blaze Mechanic', description = reason or 'You can\'t use this.' })
+        -- opened automatically for a fleet vehicle: say nothing (fleet customizing may just be turned off)
+        if (where or 'fleet') ~= 'fleet' then UI.notify({ type = 'error', title = 'Blaze Mechanic', description = reason or 'You can\'t use this.' }) end
         return false
     end
     if ctx.options.customize == false then return false end
